@@ -1,5 +1,7 @@
-# Brave's Auto Tab Discard settings (x16), as an enterprise policy: Brave
-# hands them to the extension as its managed storage. The extension (built in
+# Brave enterprise policies (x16), read from /etc/brave/policies/managed.
+#
+# Auto Tab Discard settings: Brave hands them to the extension as its managed
+# storage. The extension (built in
 # home-manager/brave) only accepts the keys in its schema.json.
 #
 # The extension treats these as defaults: a setting saved in its own options
@@ -24,5 +26,13 @@ in {
       # app.slack.com and web.telegram.org.
       "whitelist" = ["slack.com" "telegram.org"];
     };
+  };
+
+  # t.me pages redirect to tg:// to open the Telegram desktop app, which isn't
+  # installed, and Brave asks every time whether to launch xdg-open for it.
+  # Remembered choices can only allow a scheme, never block it; the URL
+  # blocklist stops the navigation before the prompt.
+  environment.etc."brave/policies/managed/telegram.json".text = builtins.toJSON {
+    URLBlocklist = ["tg://*"];
   };
 }
