@@ -50,6 +50,8 @@ in {
   programs.hyprlock.enable = true;
   home-manager.users.${username} = {
     imports = [../home-manager/hyprland ../home-manager/kwin ../home-manager/niri];
+    # Audio device and volume control: GUI and TUI, both native PipeWire.
+    home.packages = with pkgs; [pwvucontrol wiremix];
     wayland.windowManager.sway.config = swayGaming;
   };
 
