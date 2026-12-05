@@ -26,6 +26,32 @@ input {
 
 layout {
     gaps 0
+
+    // An orange border marks the active window instead of niri's focus ring:
+    // COSMIC's accent color (com.system76.CosmicTheme.Dark accent). Inactive
+    // windows get COSMIC's background color, also WezTerm's GitHub Dark
+    // background, so their border blends in.
+    focus-ring {
+        off
+    }
+    border {
+        width 2
+        active-color "#faa356"
+        inactive-color "#0d1117"
+    }
+}
+
+// Ask apps to drop their own title bars and rounded corners; niri then draws
+// the border around them instead of behind them.
+prefer-no-csd
+
+window-rule {
+    // Square corners, also for apps that keep their own decorations.
+    geometry-corner-radius 0
+    clip-to-geometry true
+    // The border is drawn as a frame, not a colored rectangle behind the
+    // window that shows through and tints semi-transparent windows.
+    draw-border-with-background false
 }
 
 animations {
@@ -87,6 +113,21 @@ binds {
     Mod+F { fullscreen-window; }
     // COSMIC's "Terminate": end the session.
     Mod+Ctrl+Escape { quit skip-confirmation=true; }
+
+    // Resizing (Super + right mouse button drags a resize too).
+    // Column width: cycle 1/3, 1/2, 2/3 of the screen, or step by 10%.
+    Mod+R { switch-preset-column-width; }
+    Mod+Shift+R { switch-preset-column-width-back; }
+    Mod+Minus { set-column-width "-10%"; }
+    Mod+Equal { set-column-width "+10%"; }
+    // Window height within its column: step by 10%, or back to equal shares.
+    Mod+Shift+Minus { set-window-height "-10%"; }
+    Mod+Shift+Equal { set-window-height "+10%"; }
+    Mod+Ctrl+R { reset-window-height; }
+    // Fill the screen's width (keeps the border, unlike fullscreen), or take
+    // whatever width is left next to the other visible columns.
+    Mod+M { maximize-column; }
+    Mod+Ctrl+M { expand-column-to-available-width; }
 
     // Focus on h/t/d/s (left/down/up/right); with Ctrl, move the window.
     // niri scrolls through columns left and right, and stacks windows in a
