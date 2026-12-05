@@ -49,7 +49,7 @@ in {
   # Super+L; the NixOS module also sets up its PAM service.
   programs.hyprlock.enable = true;
   home-manager.users.${username} = {
-    imports = [../home-manager/hyprland ../home-manager/kwin];
+    imports = [../home-manager/hyprland ../home-manager/kwin ../home-manager/niri];
     wayland.windowManager.sway.config = swayGaming;
   };
 
@@ -65,6 +65,9 @@ in {
     SUBSYSTEM=="drm", KERNEL=="card[0-9]*", ATTRS{vendor}=="0x1002", ATTRS{device}=="0x13c0", SYMLINK+="dri/igpu"
     SUBSYSTEM=="drm", KERNEL=="renderD[0-9]*", ATTRS{vendor}=="0x1002", ATTRS{device}=="0x7550", SYMLINK+="dri/dgpu-render"
   '';
+
+  # niri as another session. Its config and shortcuts are in home-manager/niri.
+  programs.niri.enable = true;
 
   # Sway as a third session. Its config is home-manager/sway (shared with x16's
   # home config); the pc-only settings are swayGaming above.

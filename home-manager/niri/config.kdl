@@ -1,0 +1,107 @@
+// niri (pc only). The shortcuts are ported from the COSMIC ones in
+// nixos/cosmic/config/com.system76.CosmicSettings.Shortcuts/v1/custom, the
+// same as home-manager/hyprland/hyprland.lua; the keyboard settings from
+// .../com.system76.CosmicComp/v1. ~/.config/niri links to this directory in
+// the checkout; niri reloads this file when it changes.
+// Check after editing: niri validate
+
+input {
+    keyboard {
+        xkb {
+            model "pc104"
+            layout "us,ru"
+            // Super+Space switches the layout.
+            options "grp:win_space_toggle"
+        }
+        repeat-delay 350
+        repeat-rate 25
+    }
+
+    // No mouse acceleration.
+    mouse {
+        accel-profile "flat"
+        accel-speed 0.0
+    }
+}
+
+layout {
+    gaps 0
+}
+
+animations {
+    off
+}
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+// The monitor is on the iGPU's USB-C port; render on the RX 9070 XT, as the
+// other sessions do (the udev rule for this name is in nixos/pc.nix).
+debug {
+    render-drm-device "/dev/dri/dgpu-render"
+}
+
+// Every output at its highest refresh rate, with VRR turned on for the games
+// matched below (niri picks the monitor's preferred mode on its own, which is
+// often 60 Hz). Output settings take a connector name, so ./startup.nu looks
+// them up instead of naming them here.
+spawn-sh-at-startup "nu ~/nixos-config/home-manager/niri/startup.nu"
+
+// VRR only while one of these is on screen (startup.nu enables it on demand).
+// Steam games (native and Proton) are steam_app_<id>.
+window-rule {
+    match app-id=r#"^steam_app_"#
+    variable-refresh-rate true
+}
+
+binds {
+    Mod+Shift+Slash { show-hotkey-overlay; }
+
+    // Apps
+    Mod+N { spawn "cosmic-term"; }
+    Mod+C { spawn "fuzzel"; }
+    Mod+L { spawn "swaylock" "-f" "-c" "000000"; }
+    // Pick a region; it's copied to the clipboard and saved to
+    // ~/Pictures/Screenshots.
+    Mod+P { screenshot; }
+
+    // Windows
+    Mod+B repeat=false { close-window; }
+    Mod+F { fullscreen-window; }
+    // COSMIC's "Terminate": end the session.
+    Mod+Ctrl+Escape { quit skip-confirmation=true; }
+
+    // Focus on h/t/d/s (left/down/up/right); with Ctrl, move the window.
+    // niri scrolls through columns left and right, and stacks windows in a
+    // column up and down.
+    Mod+H { focus-column-left; }
+    Mod+T { focus-window-down; }
+    Mod+D { focus-window-up; }
+    Mod+S { focus-column-right; }
+    Mod+Ctrl+H { move-column-left; }
+    Mod+Ctrl+T { move-window-down; }
+    Mod+Ctrl+D { move-window-up; }
+    Mod+Ctrl+S { move-column-right; }
+
+    // Workspaces 1-9 on i e a y o u x j k; with Ctrl, move the window there
+    // (and follow it).
+    Mod+I { focus-workspace 1; }
+    Mod+E { focus-workspace 2; }
+    Mod+A { focus-workspace 3; }
+    Mod+Y { focus-workspace 4; }
+    Mod+O { focus-workspace 5; }
+    Mod+U { focus-workspace 6; }
+    Mod+X { focus-workspace 7; }
+    Mod+J { focus-workspace 8; }
+    Mod+K { focus-workspace 9; }
+    Mod+Ctrl+I { move-column-to-workspace 1; }
+    Mod+Ctrl+E { move-column-to-workspace 2; }
+    Mod+Ctrl+A { move-column-to-workspace 3; }
+    Mod+Ctrl+Y { move-column-to-workspace 4; }
+    Mod+Ctrl+O { move-column-to-workspace 5; }
+    Mod+Ctrl+U { move-column-to-workspace 6; }
+    Mod+Ctrl+X { move-column-to-workspace 7; }
+    Mod+Ctrl+J { move-column-to-workspace 8; }
+    Mod+Ctrl+K { move-column-to-workspace 9; }
+}
