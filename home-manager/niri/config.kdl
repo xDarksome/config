@@ -32,6 +32,19 @@ animations {
     off
 }
 
+// Workspaces 1-9 as named workspaces: niri's workspaces are otherwise
+// dynamic, so "workspace 3" is a position that shifts as empty workspaces
+// come and go. Named ones always exist and keep their order.
+workspace "1"
+workspace "2"
+workspace "3"
+workspace "4"
+workspace "5"
+workspace "6"
+workspace "7"
+workspace "8"
+workspace "9"
+
 hotkey-overlay {
     skip-at-startup
 }
@@ -86,22 +99,22 @@ binds {
 
     // Workspaces 1-9 on i e a y o u x j k; with Ctrl, move the window there
     // (and follow it).
-    Mod+I { focus-workspace 1; }
-    Mod+E { focus-workspace 2; }
-    Mod+A { focus-workspace 3; }
-    Mod+Y { focus-workspace 4; }
-    Mod+O { focus-workspace 5; }
-    Mod+U { focus-workspace 6; }
-    Mod+X { focus-workspace 7; }
-    Mod+J { focus-workspace 8; }
-    Mod+K { focus-workspace 9; }
-    Mod+Ctrl+I { move-column-to-workspace 1; }
-    Mod+Ctrl+E { move-column-to-workspace 2; }
-    Mod+Ctrl+A { move-column-to-workspace 3; }
-    Mod+Ctrl+Y { move-column-to-workspace 4; }
-    Mod+Ctrl+O { move-column-to-workspace 5; }
-    Mod+Ctrl+U { move-column-to-workspace 6; }
-    Mod+Ctrl+X { move-column-to-workspace 7; }
-    Mod+Ctrl+J { move-column-to-workspace 8; }
-    Mod+Ctrl+K { move-column-to-workspace 9; }
+    Mod+I { focus-workspace "1"; }
+    Mod+E { focus-workspace "2"; }
+    Mod+A { focus-workspace "3"; }
+    Mod+Y { focus-workspace "4"; }
+    Mod+O { focus-workspace "5"; }
+    Mod+U { focus-workspace "6"; }
+    Mod+X { focus-workspace "7"; }
+    Mod+J { focus-workspace "8"; }
+    Mod+K { focus-workspace "9"; }
+    Mod+Ctrl+I { move-column-to-workspace "1"; }
+    Mod+Ctrl+E { move-column-to-workspace "2"; }
+    Mod+Ctrl+A { move-column-to-workspace "3"; }
+    Mod+Ctrl+Y { move-column-to-workspace "4"; }
+    Mod+Ctrl+O { move-column-to-workspace "5"; }
+    Mod+Ctrl+U { move-column-to-workspace "6"; }
+    Mod+Ctrl+X { move-column-to-workspace "7"; }
+    Mod+Ctrl+J { move-column-to-workspace "8"; }
+    Mod+Ctrl+K { move-column-to-workspace "9"; }
 }
