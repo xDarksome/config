@@ -101,7 +101,7 @@ binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
 
     // Apps
-    Mod+N { spawn "cosmic-term"; }
+    Mod+N { spawn "wezterm"; }
     Mod+C { spawn "walker"; }
     Mod+L { spawn "swaylock" "-f" "-c" "000000"; }
     // Pick a region; it's copied to the clipboard and saved to

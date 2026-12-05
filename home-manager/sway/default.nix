@@ -89,7 +89,7 @@
         directionBindings
         // workspaceBindings
         // {
-          "${mod}+n" = "exec cosmic-term";
+          "${mod}+n" = "exec wezterm";
           "${mod}+c" = "exec fuzzel";
           "${mod}+l" = "exec swaylock -f -c 000000";
           "${mod}+p" = ''exec grim -g "$(slurp)" - | wl-copy'';

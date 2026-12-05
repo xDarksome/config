@@ -5,7 +5,7 @@
 
 local mod = "SUPER"
 
-local terminal = "cosmic-term"
+local terminal = "wezterm"
 local launcher = "fuzzel"
 local lock = "hyprlock"
 local screenshot = 'grim -g "$(slurp)" - | wl-copy'
