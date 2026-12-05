@@ -9,6 +9,11 @@
 
     disko.url = "github:nix-community/disko";
     disko.inputs.nixpkgs.follows = "nixpkgs";
+
+    # Strata, a keyboard-first file manager (https://github.com/lgse/strata):
+    # a git clone of the release tag, built against this nixpkgs.
+    strata.url = "git+https://github.com/lgse/strata?ref=refs/tags/v1.2.2";
+    strata.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs = {

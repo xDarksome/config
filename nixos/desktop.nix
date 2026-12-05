@@ -1,11 +1,12 @@
-# Desktop setup shared by x16 and pc: COSMIC, audio, virtualisation, the
-# user, and the common services and apps. Hardware and host-specific services
+# Desktop setup shared by x16 and pc: audio, virtualisation, the user, and the
+# common services and apps (the desktops themselves are per host). Hardware and host-specific services
 # live in the host files.
 {
   pkgs,
   lib,
   modulesPath,
   username,
+  inputs,
   ...
 }: {
   imports = [
@@ -13,7 +14,6 @@
 
     ./machine.nix
 
-    ./cosmic/mod.nix
     ./mpv
   ];
 
@@ -110,10 +110,15 @@
 
   environment.systemPackages = with pkgs; [
     firefox
+    # File manager (flake input). Network shares and drives use gvfs and
+    # udisks2, which are already on.
+    inputs.strata.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
   fonts.packages = with pkgs; [
     fira-code
+    # Fira Sans and Fira Mono (WezTerm's font); COSMIC also installs it on x16.
+    fira
   ];
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
