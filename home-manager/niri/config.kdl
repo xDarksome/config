@@ -61,6 +61,9 @@ debug {
 // them up instead of naming them here.
 spawn-sh-at-startup "nu ~/nixos-config/home-manager/niri/startup.nu"
 
+// Walker in the background, so the launcher (Super+C) opens instantly.
+spawn-at-startup "walker" "--gapplication-service"
+
 // VRR only while one of these is on screen (startup.nu enables it on demand).
 // Steam games (native and Proton) are steam_app_<id>.
 window-rule {
@@ -73,7 +76,7 @@ binds {
 
     // Apps
     Mod+N { spawn "cosmic-term"; }
-    Mod+C { spawn "fuzzel"; }
+    Mod+C { spawn "walker"; }
     Mod+L { spawn "swaylock" "-f" "-c" "000000"; }
     // Pick a region; it's copied to the clipboard and saved to
     // ~/Pictures/Screenshots.
