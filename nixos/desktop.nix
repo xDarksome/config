@@ -6,6 +6,7 @@
   lib,
   modulesPath,
   username,
+  inputs,
   ...
 }: {
   imports = [
@@ -110,6 +111,9 @@
 
   environment.systemPackages = with pkgs; [
     firefox
+    # File manager (flake input). Network shares and drives use gvfs and
+    # udisks2, which are already on.
+    inputs.strata.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
   fonts.packages = with pkgs; [

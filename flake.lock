@@ -174,7 +174,29 @@
         "disko": "disko",
         "home-manager": "home-manager",
         "nix-bitcoin": "nix-bitcoin",
-        "nixpkgs": "nixpkgs_2"
+        "nixpkgs": "nixpkgs_2",
+        "strata": "strata"
+      }
+    },
+    "strata": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795541479,
+        "narHash": "sha256-V5FcVvY099hyylEcTWkPckslHhXsYIJLfgh3zlO+dGY=",
+        "ref": "refs/tags/v1.2.2",
+        "rev": "ed544cf3bbb3968299ed8223148a65823739d48f",
+        "revCount": 1260,
+        "type": "git",
+        "url": "https://github.com/lgse/strata"
+      },
+      "original": {
+        "ref": "refs/tags/v1.2.2",
+        "type": "git",
+        "url": "https://github.com/lgse/strata"
       }
     },
     "systems": {
