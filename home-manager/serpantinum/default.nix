@@ -8,6 +8,7 @@
 # file when it doesn't exist; ./merge.nu also writes the settings below into it
 # on every switch, keeping everything else.
 {
+  config,
   lib,
   pkgs,
   ...
@@ -63,6 +64,10 @@ in {
 
   home.activation.serpantinumSettingsMerge = lib.hm.dag.entryAfter ["serpantinumSettings"] ''
     run ${pkgs.nushell}/bin/nu ${./merge.nu} \
-      ${(pkgs.formats.json {}).generate "serpantinum-settings.json" settings}
+      ${(pkgs.formats.json {}).generate "serpantinum-settings.json" (settings
+      // {
+        # Set in nixos/pc.nix, which has the flake inputs.
+        inherit (config.programs.serpantinum.settings) wallpaperDir;
+      })}
   '';
 }

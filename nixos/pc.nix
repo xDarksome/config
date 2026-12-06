@@ -89,6 +89,9 @@ in {
       inputs.serpantinum.homeManagerModules.default
       ../home-manager/serpantinum
     ];
+    # The wallpaper picker shows Serpantinum's own collection (flake input,
+    # read-only in the store); the shell picks one of them on its first start.
+    programs.serpantinum.settings.wallpaperDir = "${inputs.serpantinum-wallpapers}/images";
     home.packages = with pkgs; [
       # Audio device and volume control: GUI and TUI, both native PipeWire.
       pwvucontrol
