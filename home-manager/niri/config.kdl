@@ -36,7 +36,10 @@ layout {
         off
     }
     border {
-        width 2
+        // The thinnest border: one physical pixel. niri rounds the width to
+        // physical pixels per output, never below one, so 0.5 is one pixel at
+        // scale 2 (the 4K monitor) and at scale 1.
+        width 0.5
         active-color "#faa356"
         inactive-color "#0d1117"
     }
@@ -145,9 +148,10 @@ binds {
     Mod+Shift+Minus { set-window-height "-10%"; }
     Mod+Shift+Equal { set-window-height "+10%"; }
     Mod+Ctrl+R { reset-window-height; }
-    // Fill the screen's width (keeps the border, unlike fullscreen), or take
+    // Maximize the window to the screen's edges (without its border, like
+    // fullscreen but leaving room for the bar), or have its column take
     // whatever width is left next to the other visible columns.
-    Mod+M { maximize-column; }
+    Mod+M { maximize-window-to-edges; }
     Mod+Ctrl+M { expand-column-to-available-width; }
 
     // Focus on h/t/d/s (left/down/up/right); with Ctrl, move the window.
