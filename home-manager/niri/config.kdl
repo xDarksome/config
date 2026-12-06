@@ -27,10 +27,11 @@ input {
 layout {
     gaps 0
 
-    // An orange border marks the active window instead of niri's focus ring:
-    // COSMIC's accent color (com.system76.CosmicTheme.Dark accent). Inactive
-    // windows get COSMIC's background color, also WezTerm's GitHub Dark
-    // background, so their border blends in.
+    // A border marks the active window instead of niri's focus ring. Its
+    // colors follow Serpantinum's palette (the include below); these are the
+    // fallback until the shell has written one: COSMIC's accent color, and
+    // COSMIC's background color for inactive windows, so their border blends
+    // in.
     focus-ring {
         off
     }
@@ -40,6 +41,12 @@ layout {
         inactive-color "#0d1117"
     }
 }
+
+// Border colors from Serpantinum's palette: the shell's accent for the active
+// window, its background for the others. Written by ./serpantinum-colors.nu
+// (see ./default.nix) whenever the shell's colors change; overrides the colors
+// above.
+include optional=true "~/.local/state/niri/serpantinum-colors.kdl"
 
 // Ask apps to drop their own title bars and rounded corners; niri then draws
 // the border around them instead of behind them.
@@ -92,8 +99,6 @@ debug {
 // them up instead of naming them here.
 spawn-sh-at-startup "nu ~/nixos-config/home-manager/niri/startup.nu"
 
-// Walker in the background, so the launcher (Super+C) opens instantly.
-spawn-at-startup "walker" "--gapplication-service"
 
 
 binds {
@@ -101,7 +106,8 @@ binds {
 
     // Apps
     Mod+N { spawn "wezterm"; }
-    Mod+C { spawn "walker"; }
+    // Serpantinum's launcher.
+    Mod+C { spawn "serpantinum" "msg" "toggle" "launcher"; }
     // Serpantinum's lock screen.
     Mod+L { spawn "serpantinum" "lock"; }
     // Pick a region; it's copied to the clipboard and saved to

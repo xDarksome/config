@@ -41,37 +41,22 @@ in {
     };
   };
 
-  # Walker (https://github.com/abenz1267/walker) as the launcher (Super+C),
-  # with elephant, its backend, as a user service. Walker's own background
-  # service isn't used: niri starts it at login (config.kdl), so it only runs
-  # in niri, not in pc's other sessions.
-  services.elephant = {
-    enable = true;
-    # The wireplumber provider (audio devices: set default, volume, mute) only
-    # loads when wpctl and pw-dump are on elephant's PATH, which its package
-    # doesn't add and a user service's PATH doesn't reliably include.
-    package = pkgs.symlinkJoin {
-      name = "elephant-with-wireplumber";
-      paths = [pkgs.elephant];
-      nativeBuildInputs = [pkgs.makeWrapper];
-      postBuild = ''
-        wrapProgram $out/bin/elephant \
-          --suffix PATH : ${lib.makeBinPath [pkgs.wireplumber pkgs.pipewire]}
-      '';
-      meta.mainProgram = "elephant";
+  # Border colors from Serpantinum's palette: the shell writes its current
+  # colors (from the wallpaper or a preset) to
+  # ~/.local/state/serpantinum/qs_colors.json, and recolors only itself and
+  # apps, never compositor borders. Whenever that file changes, and when niri
+  # starts, ./serpantinum-colors.nu renders them into
+  # ~/.local/state/niri/serpantinum-colors.kdl, which config.kdl includes;
+  # niri reloads it on its own.
+  systemd.user.services.niri-serpantinum-colors = lib.recursiveUpdate withNiri {
+    Unit.Description = "niri border colors from Serpantinum's palette";
+    Service = {
+      Type = "oneshot";
+      ExecStart = "${pkgs.nushell}/bin/nu ${./serpantinum-colors.nu}";
     };
   };
-  services.walker = {
-    enable = true;
-    systemd.enable = false;
-    # Added to Walker's defaults: audio devices are listed after typing "#"
-    # (Ctrl+D sets the default device, Ctrl+Y/Ctrl+N change the volume,
-    # Ctrl+M mutes).
-    settings.providers.prefixes = [
-      {
-        prefix = "#";
-        provider = "wireplumber";
-      }
-    ];
+  systemd.user.paths.niri-serpantinum-colors = lib.recursiveUpdate withNiri {
+    Unit.Description = "watch Serpantinum's palette";
+    Path.PathChanged = "%h/.local/state/serpantinum/qs_colors.json";
   };
 }
