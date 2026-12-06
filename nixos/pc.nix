@@ -83,7 +83,7 @@ in {
   # Super+L; the NixOS module also sets up its PAM service.
   programs.hyprlock.enable = true;
   home-manager.users.${username} = {
-    imports = [../home-manager/hyprland ../home-manager/niri];
+    imports = [../home-manager/hyprland ../home-manager/niri ../home-manager/denial];
     home.packages = with pkgs; [
       # Audio device and volume control: GUI and TUI, both native PipeWire.
       pwvucontrol
@@ -131,6 +131,14 @@ in {
         else drv;
     };
   };
+  # The monitor is on the iGPU's USB-C port: keep KMS there and render on the
+  # RX 9070 XT, as the other sessions do (the udev rules for these names are
+  # above). Denial's launcher reads this file; settings and shortcuts are in
+  # home-manager/denial.
+  environment.etc."denial/session.conf".text = ''
+    DENIAL_DRM_DEVICE=/dev/dri/igpu
+    DENIAL_RENDER_DEVICE=/dev/dri/dgpu-render
+  '';
   # Denial's prebuilt Flutter engine; without it, the engine builds from
   # source for hours.
   nix.settings = {
