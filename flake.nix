@@ -14,6 +14,14 @@
     # a git clone of the release tag, built against this nixpkgs.
     strata.url = "git+https://github.com/lgse/strata?ref=refs/tags/v1.2.2";
     strata.inputs.nixpkgs.follows = "nixpkgs";
+
+    # Denial, a Wayland compositor with a Flutter shell
+    # (https://github.com/denialwm/denial), on pc for testing: a git clone of
+    # the release tag. Its own nixpkgs stays separate on purpose: the prebuilt
+    # Flutter engine in its binary cache is keyed on it (see nixos/pc.nix).
+    # nixpkgsUnstable is only used by its tests.
+    denial.url = "git+https://github.com/denialwm/denial?ref=refs/tags/v0.6.14";
+    denial.inputs.nixpkgsUnstable.follows = "nixpkgs";
   };
 
   outputs = {

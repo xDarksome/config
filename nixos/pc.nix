@@ -1,11 +1,13 @@
 # Desktop PC: AMD Ryzen 9 9950X3D, Radeon RX 9070 XT. Shared desktop setup is
 # in ./desktop.nix. Disk layout: ./disko.nix (installed from the installer ISO).
-# Sessions: Hyprland, niri and sway, picked in tuigreet (no COSMIC or KDE).
+# Sessions: Hyprland, niri and sway, plus Denial for testing, picked in
+# tuigreet (no COSMIC or KDE).
 {
   config,
   lib,
   pkgs,
   username,
+  inputs,
   ...
 }: let
   # Sway's pc-only output and gaming settings (merged into home-manager/sway).
@@ -19,6 +21,7 @@
 in {
   imports = [
     ./desktop.nix
+    inputs.denial.nixosModules.default
   ];
 
   hardware = {
@@ -104,6 +107,18 @@ in {
 
   # niri. Its config and shortcuts are in home-manager/niri.
   programs.niri.enable = true;
+
+  # Denial (flake input), being tried out next to niri. Its module adds the
+  # session, its portal and a polkit agent (both only used in Denial), and the
+  # wlroots portal's screen-share picker (a Zenity list, as Denial has no
+  # layer-shell yet; sway shares that portal).
+  programs.denial.enable = true;
+  # Denial's prebuilt Flutter engine; without it, the engine builds from
+  # source for hours.
+  nix.settings = {
+    extra-substituters = ["https://denial.cachix.org"];
+    extra-trusted-public-keys = ["denial.cachix.org-1:wd8YTnvPmugFrtdMJWtR1XdVknR3/g2nmBJkT+vAruo="];
+  };
 
   # Sway. Its config is home-manager/sway (shared with x16's home config); the
   # pc-only settings are swayGaming above.
