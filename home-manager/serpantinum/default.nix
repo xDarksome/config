@@ -66,7 +66,7 @@ in {
     run ${pkgs.nushell}/bin/nu ${./merge.nu} \
       ${(pkgs.formats.json {}).generate "serpantinum-settings.json" (settings
       // {
-        # Set in nixos/pc.nix, which has the flake inputs.
+        # Set in nixos/pc.nix: the wallpapers/ folder of the config checkout.
         inherit (config.programs.serpantinum.settings) wallpaperDir;
       })}
   '';

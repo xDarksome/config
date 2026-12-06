@@ -89,9 +89,11 @@ in {
       inputs.serpantinum.homeManagerModules.default
       ../home-manager/serpantinum
     ];
-    # The wallpaper picker shows Serpantinum's own collection (flake input,
-    # read-only in the store); the shell picks one of them on its first start.
-    programs.serpantinum.settings.wallpaperDir = "${inputs.serpantinum-wallpapers}/images";
+    # The wallpaper picker shows the config repo's wallpapers/ (Git LFS, see
+    # .gitattributes), straight from the checkout, so images added there show
+    # up without a rebuild. The shell picks one of them
+    # on its first start.
+    programs.serpantinum.settings.wallpaperDir = "/home/${username}/nixos-config/wallpapers";
     home.packages = with pkgs; [
       # Audio device and volume control: GUI and TUI, both native PipeWire.
       pwvucontrol
