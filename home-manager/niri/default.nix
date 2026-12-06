@@ -8,9 +8,9 @@
   username,
   ...
 }: let
-  # Start a user service with niri only, not with pc's other sessions (COSMIC,
-  # Plasma, Hyprland, sway): niri runs as niri.service, and puts the Wayland
-  # session's environment into systemd before it reports ready.
+  # Start a user service with niri only, not with pc's other sessions
+  # (Hyprland, sway): niri runs as niri.service, and puts the Wayland session's
+  # environment into systemd before it reports ready.
   withNiri = {
     Unit = {
       PartOf = ["niri.service"];
@@ -18,7 +18,6 @@
     };
     Install.WantedBy = ["niri.service"];
   };
-  lock = "${pkgs.swaylock}/bin/swaylock -f -c 000000";
 in {
   xdg.configFile."niri".source = config.lib.file.mkOutOfStoreSymlink "/home/${username}/nixos-config/home-manager/niri";
 
@@ -29,8 +28,9 @@ in {
     playerctl
   ];
 
-  # What the COSMIC session runs itself (cosmic-osd, cosmic-notifications,
-  # cosmic-idle, cosmic-bg), for niri.
+  # The Serpantinum shell (home-manager/serpantinum) brings the bar,
+  # notifications, on-screen displays, lock screen, idle handling and
+  # wallpaper.
 
   # Password prompts for polkit (e.g. NetworkManager's and blueman's GUI tools).
   systemd.user.services.polkit-gnome-agent = lib.recursiveUpdate withNiri {
@@ -39,64 +39,6 @@ in {
       ExecStart = "${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1";
       Restart = "on-failure";
     };
-  };
-
-  # Notifications: mako, in COSMIC's colors with the border accent. A plain
-  # niri-only service rather than home-manager's services.mako, which installs
-  # a D-Bus activation file that would let mako start in the other sessions
-  # and take over from their own notification daemons.
-  xdg.configFile."mako/config".text = ''
-    background-color=#0d1117
-    text-color=#f5f5f5
-    border-color=#faa356
-    border-size=2
-    border-radius=0
-    default-timeout=5000
-  '';
-  systemd.user.services.mako = lib.recursiveUpdate withNiri {
-    Unit.Description = "mako notification daemon";
-    Service = {
-      Type = "dbus";
-      BusName = "org.freedesktop.Notifications";
-      ExecStart = "${pkgs.mako}/bin/mako";
-      Restart = "on-failure";
-    };
-  };
-
-  # Idle: like COSMIC's settings, turn the screen off after 15 minutes and
-  # don't suspend; lock before the system sleeps, or when asked to lock.
-  services.swayidle = {
-    enable = true;
-    systemdTargets = ["niri.service"];
-    timeouts = [
-      {
-        timeout = 15 * 60;
-        command = "${pkgs.niri}/bin/niri msg action power-off-monitors";
-      }
-    ];
-    events = {
-      before-sleep = lock;
-      lock = lock;
-    };
-  };
-
-  # Wallpaper: the same image as COSMIC's background, zoomed to fill.
-  systemd.user.services.swaybg = lib.recursiveUpdate withNiri {
-    Unit.Description = "wallpaper";
-    Service = {
-      ExecStart = "${pkgs.swaybg}/bin/swaybg -m fill -i %h/wallpaper.jpg";
-      Restart = "on-failure";
-    };
-  };
-
-  # On-screen volume indicator for the media keys (config.kdl).
-  services.swayosd.enable = true;
-  systemd.user.services.swayosd = {
-    Unit = {
-      PartOf = lib.mkForce ["niri.service"];
-      After = lib.mkForce ["niri.service"];
-    };
-    Install.WantedBy = lib.mkForce ["niri.service"];
   };
 
   # Walker (https://github.com/abenz1267/walker) as the launcher (Super+C),

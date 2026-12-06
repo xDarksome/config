@@ -1,6 +1,6 @@
 # Desktop PC: AMD Ryzen 9 9950X3D, Radeon RX 9070 XT. Shared desktop setup is
 # in ./desktop.nix. Disk layout: ./disko.nix (installed from the installer ISO).
-# Sessions: Hyprland, niri and sway, plus Denial for testing, picked in
+# Sessions: Hyprland, niri (with the Serpantinum shell) and sway, picked in
 # tuigreet (no COSMIC or KDE).
 {
   config,
@@ -21,7 +21,7 @@
 in {
   imports = [
     ./desktop.nix
-    inputs.denial.nixosModules.default
+    inputs.serpantinum.nixosModules.default
   ];
 
   hardware = {
@@ -83,7 +83,12 @@ in {
   # Super+L; the NixOS module also sets up its PAM service.
   programs.hyprlock.enable = true;
   home-manager.users.${username} = {
-    imports = [../home-manager/hyprland ../home-manager/niri ../home-manager/denial];
+    imports = [
+      ../home-manager/hyprland
+      ../home-manager/niri
+      inputs.serpantinum.homeManagerModules.default
+      ../home-manager/serpantinum
+    ];
     home.packages = with pkgs; [
       # Audio device and volume control: GUI and TUI, both native PipeWire.
       pwvucontrol
@@ -108,43 +113,13 @@ in {
   # niri. Its config and shortcuts are in home-manager/niri.
   programs.niri.enable = true;
 
-  # Denial (flake input), being tried out next to niri. Its module adds the
-  # session, its portal and a polkit agent (both only used in Denial), and the
-  # wlroots portal's screen-share picker (a Zenity list, as Denial has no
-  # layer-shell yet; sway shares that portal).
-  programs.denial = {
-    enable = true;
-    # Skip one of the compositor's tests: it checks that a thread's recorded
-    # run time (/proc/<tid>/schedstat) grows across a short busy loop, but the
-    # kernel only updates that at scheduler ticks, and the 9950X3D finishes
-    # the loop between two of them. The compositor is built inside the
-    # package through callPackage, so only that call gets the extra flag.
-    package = pkgs.denial.override {
-      callPackage = path: args: let
-        drv = pkgs.callPackage path args;
-      in
-        if baseNameOf (toString path) == "compositor.nix"
-        then
-          drv.overrideAttrs (old: {
-            checkFlags = (old.checkFlags or []) ++ ["--skip=cpu_scheduling::game::tests::this_thread_counts_its_cycles"];
-          })
-        else drv;
-    };
-  };
-  # The monitor is on the iGPU's USB-C port: keep KMS there and render on the
-  # RX 9070 XT, as the other sessions do (the udev rules for these names are
-  # above). Denial's launcher reads this file; settings and shortcuts are in
-  # home-manager/denial.
-  environment.etc."denial/session.conf".text = ''
-    DENIAL_DRM_DEVICE=/dev/dri/igpu
-    DENIAL_RENDER_DEVICE=/dev/dri/dgpu-render
-  '';
-  # Denial's prebuilt Flutter engine; without it, the engine builds from
-  # source for hours.
-  nix.settings = {
-    extra-substituters = ["https://denial.cachix.org"];
-    extra-trusted-public-keys = ["denial.cachix.org-1:wd8YTnvPmugFrtdMJWtR1XdVknR3/g2nmBJkT+vAruo="];
-  };
+  # Serpantinum (flake input), the desktop shell in niri: bar, dock,
+  # notifications, on-screen displays, lock screen, idle, wallpaper. Its
+  # settings are in home-manager/serpantinum. The system module adds what the
+  # shell relies on (PipeWire, NetworkManager, Bluetooth, power profiles, the
+  # lock screen's PAM service, I2C for monitor brightness) and Ski, its file
+  # manager.
+  programs.serpantinum.enable = true;
 
   # Sway. Its config is home-manager/sway (shared with x16's home config); the
   # pc-only settings are swayGaming above.

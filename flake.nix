@@ -15,13 +15,19 @@
     strata.url = "git+https://github.com/lgse/strata?ref=refs/tags/v1.2.2";
     strata.inputs.nixpkgs.follows = "nixpkgs";
 
-    # Denial, a Wayland compositor with a Flutter shell
-    # (https://github.com/denialwm/denial), on pc for testing: a git clone of
-    # the release tag. Its own nixpkgs stays separate on purpose: the prebuilt
-    # Flutter engine in its binary cache is keyed on it (see nixos/pc.nix).
-    # nixpkgsUnstable is only used by its tests.
-    denial.url = "git+https://github.com/denialwm/denial?ref=refs/tags/v0.6.14";
-    denial.inputs.nixpkgsUnstable.follows = "nixpkgs";
+    # Serpantinum, a Quickshell desktop shell
+    # (https://github.com/ilyamiro/serpantinum), in niri on pc: a git clone of
+    # the release tag, built against this nixpkgs. Its two source-only inputs
+    # (Ski, its file manager, and its wallpapers) are git clones too, of the
+    # revisions its own lock pins.
+    serpantinum.url = "git+https://github.com/ilyamiro/serpantinum?ref=refs/tags/v2.7.2";
+    serpantinum.inputs.nixpkgs.follows = "nixpkgs";
+    serpantinum.inputs.ski.follows = "serpantinum-ski";
+    serpantinum.inputs.serpantinum-wallpapers.follows = "serpantinum-wallpapers";
+    serpantinum-ski.url = "git+https://github.com/ilyamiro/Ski?rev=13cf910797e87808fd418999db91c0a1dbae99b0&shallow=1";
+    serpantinum-ski.flake = false;
+    serpantinum-wallpapers.url = "git+https://github.com/ilyamiro/shell-wallpapers?rev=6c9517d02470623fa98c742bfd9d3a305a24ecc1&shallow=1";
+    serpantinum-wallpapers.flake = false;
   };
 
   outputs = {

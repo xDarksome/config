@@ -71,6 +71,12 @@ workspace "7"
 workspace "8"
 workspace "9"
 
+// Serpantinum's wallpaper also shows behind the overview.
+layer-rule {
+    match namespace="^wallpaper-overview$"
+    place-within-backdrop true
+}
+
 hotkey-overlay {
     skip-at-startup
 }
@@ -96,16 +102,18 @@ binds {
     // Apps
     Mod+N { spawn "wezterm"; }
     Mod+C { spawn "walker"; }
-    Mod+L { spawn "swaylock" "-f" "-c" "000000"; }
+    // Serpantinum's lock screen.
+    Mod+L { spawn "serpantinum" "lock"; }
     // Pick a region; it's copied to the clipboard and saved to
     // ~/Pictures/Screenshots.
     Mod+P { screenshot; }
 
-    // Volume, with the on-screen indicator; these work on the lock screen too.
-    XF86AudioRaiseVolume allow-when-locked=true { spawn "swayosd-client" "--output-volume" "raise"; }
-    XF86AudioLowerVolume allow-when-locked=true { spawn "swayosd-client" "--output-volume" "lower"; }
-    XF86AudioMute allow-when-locked=true { spawn "swayosd-client" "--output-volume" "mute-toggle"; }
-    XF86AudioMicMute allow-when-locked=true { spawn "swayosd-client" "--input-volume" "mute-toggle"; }
+    // Volume, with Serpantinum's on-screen display; these work on the lock
+    // screen too.
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "serpantinum" "volume" "raise"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "serpantinum" "volume" "lower"; }
+    XF86AudioMute allow-when-locked=true { spawn "serpantinum" "volume" "mute-toggle"; }
+    XF86AudioMicMute allow-when-locked=true { spawn "serpantinum" "volume" "mic-toggle"; }
     // Media players.
     XF86AudioPlay allow-when-locked=true { spawn "playerctl" "play-pause"; }
     XF86AudioPause allow-when-locked=true { spawn "playerctl" "play-pause"; }
