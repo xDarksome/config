@@ -112,7 +112,25 @@ in {
   # session, its portal and a polkit agent (both only used in Denial), and the
   # wlroots portal's screen-share picker (a Zenity list, as Denial has no
   # layer-shell yet; sway shares that portal).
-  programs.denial.enable = true;
+  programs.denial = {
+    enable = true;
+    # Skip one of the compositor's tests: it checks that a thread's recorded
+    # run time (/proc/<tid>/schedstat) grows across a short busy loop, but the
+    # kernel only updates that at scheduler ticks, and the 9950X3D finishes
+    # the loop between two of them. The compositor is built inside the
+    # package through callPackage, so only that call gets the extra flag.
+    package = pkgs.denial.override {
+      callPackage = path: args: let
+        drv = pkgs.callPackage path args;
+      in
+        if baseNameOf (toString path) == "compositor.nix"
+        then
+          drv.overrideAttrs (old: {
+            checkFlags = (old.checkFlags or []) ++ ["--skip=cpu_scheduling::game::tests::this_thread_counts_its_cycles"];
+          })
+        else drv;
+    };
+  };
   # Denial's prebuilt Flutter engine; without it, the engine builds from
   # source for hours.
   nix.settings = {
