@@ -58,7 +58,7 @@ in {
   programs.serpantinum = {
     enable = true;
     inherit settings;
-    # Start with niri only, not with pc's other sessions (Hyprland, sway).
+    # Start with niri only, not with every graphical session.
     systemd.target = "niri.service";
   };
 

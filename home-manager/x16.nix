@@ -1,15 +1,7 @@
+# x16's home config: the shared desktop one plus sway.
 {
-  pkgs,
- ...
-}: {
   imports = [
-    ./core.nix
-
+    ./desktop.nix
     ./sway
-    ./wezterm
-  ];
-
-  home.packages = with pkgs; [
-    wl-clipboard
   ];
 }

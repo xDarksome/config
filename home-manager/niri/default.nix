@@ -8,9 +8,9 @@
   username,
   ...
 }: let
-  # Start a user service with niri only, not with pc's other sessions
-  # (Hyprland, sway): niri runs as niri.service, and puts the Wayland session's
-  # environment into systemd before it reports ready.
+  # Start a user service with niri only, not with every graphical session:
+  # niri runs as niri.service, and puts the Wayland session's environment into
+  # systemd before it reports ready.
   withNiri = {
     Unit = {
       PartOf = ["niri.service"];

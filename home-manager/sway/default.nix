@@ -1,8 +1,7 @@
 # Sway. The shortcuts are ported from the COSMIC ones in
 # nixos/cosmic/config/com.system76.CosmicSettings.Shortcuts/v1/custom, the same
-# as Hyprland's (home-manager/hyprland/hyprland.lua); keyboard settings from
-# .../com.system76.CosmicComp/v1. pc's gaming and GPU settings are in
-# nixos/pc.nix.
+# as niri's on pc (home-manager/niri/config.kdl); keyboard settings from
+# .../com.system76.CosmicComp/v1. Used by x16's home config (../x16.nix).
 {
   pkgs,
   ...
