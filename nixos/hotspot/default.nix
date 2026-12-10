@@ -3,10 +3,10 @@
 #   sudo systemctl start hotspot   # on
 #   sudo systemctl stop hotspot    # off
 #
-# The password is read at start from a root-only file, created once with:
-#   sudo install -d -m 700 /etc/nixos-secrets
-#   sudo install -m 600 /dev/stdin /etc/nixos-secrets/hotspot-password
-#   (type the password, Enter, Ctrl-D)
+# The password is read at start from /etc/nixos-secrets/hotspot-password
+# (root only). The first start generates one if the file is missing:
+#   sudo cat /etc/nixos-secrets/hotspot-password
+# To pick your own, write it there before starting (or restart afterwards).
 #
 # The hotspot runs on ap0, a second interface on the same card as wlo1, so
 # x16 can stay connected to Wi-Fi meanwhile. The card runs one channel at a

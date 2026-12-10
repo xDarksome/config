@@ -39,7 +39,11 @@ def wait-for-device [] {
 
 def start [] {
   if not ($password_file | path exists) {
-    error make {msg: $"($password_file) is missing; see nixos/hotspot/default.nix"}
+    # 20 letters and digits, about 119 bits. UMask=0077 keeps it root-only.
+    mkdir ($password_file | path dirname)
+    chmod 700 ($password_file | path dirname)
+    random chars --length 20 | save $password_file
+    print $"Generated a hotspot password in ($password_file)"
   }
   let password = open --raw $password_file | str trim
   if ($password | str length) < 8 {
