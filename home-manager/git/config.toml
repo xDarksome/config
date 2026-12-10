@@ -6,3 +6,11 @@ format = "ssh"
 
 [user]
 signingKey = "~/.ssh/id_ed25519.pub"
+
+# Git LFS (what `git lfs install` would add): files matched in .gitattributes
+# are stored as pointers in git and fetched from LFS storage on checkout.
+[filter "lfs"]
+clean = "git-lfs clean -- %f"
+smudge = "git-lfs smudge -- %f"
+process = "git-lfs filter-process"
+required = true

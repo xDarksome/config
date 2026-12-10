@@ -9,6 +9,7 @@
 }: {
   imports = [
     ./desktop.nix
+    ./cosmic/mod.nix
 
     ./bitcoin/mod.nix
     ./monero/mod.nix

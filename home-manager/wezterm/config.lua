@@ -7,15 +7,42 @@ end
 
 config.window_close_confirmation = 'NeverPrompt'
 
-config.color_scheme = 'GitHub Dark'
+-- Look matched to cosmic-term's settings
+-- (nixos/cosmic/config/com.system76.CosmicTerm/v1).
 
-config.font = wezterm.font 'Fira Code'
-config.font_size = 18.0
-config.line_height = 1.1
+-- cosmic-term's own "Github Dark" (color_schemes_dark), not WezTerm's built-in
+-- scheme of the same name, which differs.
+config.color_schemes = {
+  ['Github Dark (cosmic-term)'] = {
+    foreground = '#8b949e',
+    background = '#101216',
+    cursor_bg = '#c9d1d9',
+    cursor_border = '#c9d1d9',
+    cursor_fg = '#101216',
+    selection_bg = '#c9d1d9',
+    selection_fg = '#101216',
+    ansi = { '#000000', '#f78166', '#56d364', '#e3b341', '#6ca4f8', '#db61a2', '#2b7489', '#ffffff' },
+    brights = { '#4d4d4d', '#f78166', '#56d364', '#e3b341', '#6ca4f8', '#db61a2', '#2b7489', '#ffffff' },
+  },
+}
+config.color_scheme = 'Github Dark (cosmic-term)'
+-- use_bright_bold = false: bold text keeps its color.
+config.bold_brightens_ansi_colors = false
 
-config.window_padding = { left = 0, right = 0, top = 0, bottom = 0 }
+-- Fira Mono 17, regular weight (400), bold at 700.
+config.font = wezterm.font('Fira Mono', { weight = 'Regular' })
+config.font_rules = {
+  {
+    intensity = 'Bold',
+    font = wezterm.font('Fira Mono', { weight = 'Bold' }),
+  },
+}
+config.font_size = 17.0
+
+-- 80% opacity, no header bar.
 config.window_background_opacity = 0.8
 config.window_decorations = 'NONE'
+config.window_padding = { left = 0, right = 0, top = 0, bottom = 0 }
 
 config.use_fancy_tab_bar = false
 config.enable_tab_bar = false

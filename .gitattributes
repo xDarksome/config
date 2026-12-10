@@ -1,0 +1,10 @@
+# Wallpapers live in Git LFS: history keeps small pointers, and clones only
+# download the images they check out, so removed images don't bloat clones.
+# Needs git-lfs, which home-manager/git installs.
+#
+# Sessions use them straight from the checkout, ~/nixos-config/wallpapers, not
+# through Nix. Nix's own LFS support (inputs.self.lfs) is left off: it would
+# download every image from GitHub on each new commit, even ones not pushed
+# yet. (Nix still copies the checkout's files, images included, into the store
+# along with the rest of the config; garbage collection removes old copies.)
+wallpapers/** filter=lfs diff=lfs merge=lfs -text

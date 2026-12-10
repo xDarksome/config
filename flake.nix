@@ -9,6 +9,25 @@
 
     disko.url = "github:nix-community/disko";
     disko.inputs.nixpkgs.follows = "nixpkgs";
+
+    # Strata, a keyboard-first file manager (https://github.com/lgse/strata):
+    # a git clone of the release tag, built against this nixpkgs.
+    strata.url = "git+https://github.com/lgse/strata?ref=refs/tags/v1.2.2";
+    strata.inputs.nixpkgs.follows = "nixpkgs";
+
+    # Serpantinum, a Quickshell desktop shell
+    # (https://github.com/ilyamiro/serpantinum), in niri on pc: a git clone of
+    # the release tag, built against this nixpkgs. Ski, its file manager, is a
+    # source-only input, cloned at the revision its own lock pins. Its
+    # wallpapers input isn't used by anything this config takes from it (pc
+    # uses the repo's own wallpapers/), so it points at this flake instead of
+    # being downloaded.
+    serpantinum.url = "git+https://github.com/ilyamiro/serpantinum?ref=refs/tags/v2.7.2";
+    serpantinum.inputs.nixpkgs.follows = "nixpkgs";
+    serpantinum.inputs.ski.follows = "serpantinum-ski";
+    serpantinum.inputs.serpantinum-wallpapers.follows = "";
+    serpantinum-ski.url = "git+https://github.com/ilyamiro/Ski?rev=13cf910797e87808fd418999db91c0a1dbae99b0&shallow=1";
+    serpantinum-ski.flake = false;
   };
 
   outputs = {
@@ -101,7 +120,7 @@
 
       x16 = home-manager.lib.homeManagerConfiguration {
         inherit pkgs extraSpecialArgs;
-        modules = [./home-manager/x16.nix];
+        modules = [./home-manager/desktop.nix];
       };
     };
     

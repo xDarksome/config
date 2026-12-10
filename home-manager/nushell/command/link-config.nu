@@ -4,8 +4,9 @@
 # has no network): an empty repo with `origin` set, and the commit the ISO was
 # built from in `git config nixos-config.install-rev`. This fetches origin and
 # points the repo at that commit without touching the files, so anything that
-# differs from it shows up as uncommitted changes. The fetch only goes out
-# while Mullvad is connected, so the repo is never pulled from the real IP.
+# differs from it shows up as uncommitted changes, and downloads the Git LFS
+# files (wallpapers). The fetch only goes out while Mullvad is connected, so
+# the repo is never pulled from the real IP.
 
 # The config checkout (config.nu sets $env.CONFIG_DIR).
 def repo [] { $env.CONFIG_DIR? | default ($env.HOME | path join nixos-config) }
@@ -63,5 +64,10 @@ export def main [
   git symbolic-ref HEAD $"refs/heads/($branch)"
   git reset --quiet --mixed $target
   git branch --quiet --set-upstream-to $upstream
+
+  # The ISO's copy of the config has Git LFS pointers in place of the
+  # wallpapers (see .gitattributes); download the images, still over the VPN.
+  print "==> Downloading Git LFS files (wallpapers)"
+  git lfs pull
   git status --short --branch
 }

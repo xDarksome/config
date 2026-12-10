@@ -1,11 +1,10 @@
+# Home config shared by the desktop hosts (pc and x16; nixos/desktop.nix).
 {
   pkgs,
- ...
+  ...
 }: {
   imports = [
     ./core.nix
-
-    ./sway
     ./wezterm
   ];
 

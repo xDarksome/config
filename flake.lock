@@ -174,7 +174,74 @@
         "disko": "disko",
         "home-manager": "home-manager",
         "nix-bitcoin": "nix-bitcoin",
-        "nixpkgs": "nixpkgs_2"
+        "nixpkgs": "nixpkgs_2",
+        "serpantinum": "serpantinum",
+        "serpantinum-ski": "serpantinum-ski",
+        "strata": "strata"
+      }
+    },
+    "serpantinum": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "serpantinum-wallpapers": [],
+        "ski": [
+          "serpantinum-ski"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796476549,
+        "narHash": "sha256-V6G1/Oav3YTwfF9QBUX+rM4qVEaknV9EE3tGsyKn61w=",
+        "ref": "refs/tags/v2.7.2",
+        "rev": "9033d0355bf12d1bfda805ad45cfec5847bc75b4",
+        "revCount": 1858,
+        "type": "git",
+        "url": "https://github.com/ilyamiro/serpantinum"
+      },
+      "original": {
+        "ref": "refs/tags/v2.7.2",
+        "type": "git",
+        "url": "https://github.com/ilyamiro/serpantinum"
+      }
+    },
+    "serpantinum-ski": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796330885,
+        "narHash": "sha256-owMJNhoJDsxwNPP3jHytzmXw3gu0clvjriGWr47my+8=",
+        "ref": "refs/heads/master",
+        "rev": "13cf910797e87808fd418999db91c0a1dbae99b0",
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/ilyamiro/Ski"
+      },
+      "original": {
+        "rev": "13cf910797e87808fd418999db91c0a1dbae99b0",
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/ilyamiro/Ski"
+      }
+    },
+    "strata": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795541479,
+        "narHash": "sha256-V5FcVvY099hyylEcTWkPckslHhXsYIJLfgh3zlO+dGY=",
+        "ref": "refs/tags/v1.2.2",
+        "rev": "ed544cf3bbb3968299ed8223148a65823739d48f",
+        "revCount": 1260,
+        "type": "git",
+        "url": "https://github.com/lgse/strata"
+      },
+      "original": {
+        "ref": "refs/tags/v1.2.2",
+        "type": "git",
+        "url": "https://github.com/lgse/strata"
       }
     },
     "systems": {
