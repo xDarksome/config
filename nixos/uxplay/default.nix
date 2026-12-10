@@ -1,7 +1,7 @@
 # AirPlay receiver, so a Mac can mirror or extend its screen to this machine
 # (Control Center → Screen Mirroring). Runs in the desktop session. A new
-# device pairs once, with the PIN from:
-#   cat ~/.local/state/uxplay/pin
+# device enters a password once, from:
+#   cat ~/.local/state/uxplay/password
 {
   pkgs,
   username,
