@@ -1,11 +1,10 @@
-# Starts and stops the hotspot. Run as root by hotspot.service.
+# Sets up and removes ap0 around hostapd. Run as root by hotspot.service.
 
 const card = "wlo1"
 const ap = "ap0"
-const profile = "hotspot"
 const password_file = "/etc/nixos-secrets/hotspot-password"
-const secrets_file = "/run/hotspot/secrets"
-# Set when start turned Wi-Fi on, so stop turns it off again.
+const hostapd_conf = "/run/hotspot/hostapd.conf"
+# Set when prepare turned Wi-Fi on, so teardown turns it off again.
 const radio_marker = "/run/hotspot/radio-was-off"
 
 # Band and channel for the hotspot. While wlo1 is connected the hotspot
@@ -47,20 +46,7 @@ def ap-mac [] {
   | str join ":"
 }
 
-# NetworkManager state 30 is "disconnected": managed and ready to activate.
-def wait-for-device [] {
-  mut state = ""
-  for _ in 1..60 {
-    $state = ^nmcli -g GENERAL.STATE device show $ap | complete | get stdout | str trim
-    if ($state | str starts-with "30") {
-      return
-    }
-    sleep 250ms
-  }
-  error make {msg: $"NetworkManager didn't make ($ap) ready, its state is: ($state)"}
-}
-
-def start [] {
+def prepare [] {
   if not ($password_file | path exists) {
     # 20 letters and digits, about 119 bits. UMask=0077 keeps it root-only.
     mkdir ($password_file | path dirname)
@@ -69,30 +55,44 @@ def start [] {
     print $"Generated a hotspot password in ($password_file)"
   }
   let password = open --raw $password_file | str trim
-  if ($password | str length) < 8 {
-    error make {msg: "The hotspot password needs at least 8 characters"}
+  if ($password | str length) < 8 or ($password | str length) > 63 {
+    error make {msg: "The hotspot password needs 8 to 63 characters"}
   }
 
   if not (mullvad status | str starts-with "Connected") {
     print -e "Mullvad isn't connected: clients get no internet until it is."
   }
 
-  # Undo everything if any step fails, so a retry starts clean.
-  try {
-    radio-on
-    let channel = pick-channel
-    print $"Hotspot on band ($channel.band), channel ($channel.channel)"
-    bring-up $channel $password
-  } catch {|err|
-    rm --force $secrets_file
-    stop
-    error make {msg: $err.msg}
+  radio-on
+  let channel = pick-channel
+  print $"Hotspot on band ($channel.band), channel ($channel.channel)"
+
+  if not ($"/sys/class/net/($ap)" | path exists) {
+    iw dev $card interface add $ap type __ap addr (ap-mac)
   }
+  ip address replace $env.HOTSPOT_ADDRESS dev $ap
+
+  let mode = if $channel.band == "a" { "a" } else { "g" }
+  [
+    $"interface=($ap)"
+    "driver=nl80211"
+    $"ssid=(sys host | get hostname)"
+    $"hw_mode=($mode)"
+    $"channel=($channel.channel)"
+    "wmm_enabled=1"
+    "ieee80211n=1"
+    (if $mode == "a" { "ieee80211ac=1" } else { "" })
+    "auth_algs=1"
+    "wpa=2"
+    "wpa_key_mgmt=WPA-PSK"
+    "rsn_pairwise=CCMP"
+    $"wpa_passphrase=($password)"
+  ] | where $it != "" | str join "\n" | save --force $hostapd_conf
 }
 
 # With Wi-Fi off in NetworkManager the card is "unavailable" and so is ap0.
 # Turning it on would let wlo1 join a known network, possibly on a channel
-# the hotspot can't share, so wlo1 doesn't autoconnect until stop.
+# the hotspot can't share, so wlo1 doesn't autoconnect until teardown.
 def radio-on [] {
   if (nmcli radio wifi | str trim) == "enabled" {
     return
@@ -111,24 +111,8 @@ def radio-on [] {
   error make {msg: $"($card) stays unavailable with Wi-Fi on. Check `rfkill list` for a block."}
 }
 
-def bring-up [channel: record, password: string] {
-  if not ($"/sys/class/net/($ap)" | path exists) {
-    iw dev $card interface add $ap type __ap addr (ap-mac)
-  }
-  wait-for-device
-
-  nmcli connection modify --temporary $profile 802-11-wireless.band $channel.band 802-11-wireless.channel $channel.channel
-
-  $"802-11-wireless-security.psk:($password)\n" | save --force $secrets_file
-  let up = nmcli --wait 30 connection up $profile ifname $ap passwd-file $secrets_file | complete
-  rm $secrets_file
-  if $up.exit_code != 0 {
-    error make {msg: $"Couldn't start the hotspot: ($up.stdout | str trim) ($up.stderr | str trim)"}
-  }
-}
-
-def stop [] {
-  nmcli connection down $profile | complete | ignore
+def teardown [] {
+  rm --force $hostapd_conf
   if ($"/sys/class/net/($ap)" | path exists) {
     iw dev $ap del
   }
@@ -141,8 +125,8 @@ def stop [] {
 
 def main [action: string] {
   match $action {
-    "start" => { start }
-    "stop" => { stop }
-    _ => { error make {msg: "Usage: hotspot.nu start|stop"} }
+    "prepare" => { prepare }
+    "teardown" => { teardown }
+    _ => { error make {msg: "Usage: hotspot.nu prepare|teardown"} }
   }
 }
