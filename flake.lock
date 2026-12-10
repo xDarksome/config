@@ -177,7 +177,6 @@
         "nixpkgs": "nixpkgs_2",
         "serpantinum": "serpantinum",
         "serpantinum-ski": "serpantinum-ski",
-        "serpantinum-wallpapers": "serpantinum-wallpapers",
         "strata": "strata"
       }
     },
@@ -186,9 +185,7 @@
         "nixpkgs": [
           "nixpkgs"
         ],
-        "serpantinum-wallpapers": [
-          "serpantinum-wallpapers"
-        ],
+        "serpantinum-wallpapers": [],
         "ski": [
           "serpantinum-ski"
         ]
@@ -224,24 +221,6 @@
         "shallow": true,
         "type": "git",
         "url": "https://github.com/ilyamiro/Ski"
-      }
-    },
-    "serpantinum-wallpapers": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1796330207,
-        "narHash": "sha256-K8GhgY+FXeWu//V1ggIl/3fTAG5usOe9lNwRQ8q6CBc=",
-        "ref": "refs/heads/master",
-        "rev": "6c9517d02470623fa98c742bfd9d3a305a24ecc1",
-        "shallow": true,
-        "type": "git",
-        "url": "https://github.com/ilyamiro/shell-wallpapers"
-      },
-      "original": {
-        "rev": "6c9517d02470623fa98c742bfd9d3a305a24ecc1",
-        "shallow": true,
-        "type": "git",
-        "url": "https://github.com/ilyamiro/shell-wallpapers"
       }
     },
     "strata": {
