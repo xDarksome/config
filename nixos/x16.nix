@@ -21,6 +21,9 @@
 
     # Auto Tab Discard settings for Brave.
     ./brave.nix
+
+    # Wi-Fi hotspot routed through Mullvad.
+    ./hotspot
   ];
 
   hardware = {
