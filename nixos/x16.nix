@@ -24,6 +24,9 @@
 
     # Wi-Fi hotspot routed through Mullvad.
     ./hotspot
+
+    # AirPlay receiver for mirroring a Mac's screen.
+    ./uxplay
   ];
 
   hardware = {
