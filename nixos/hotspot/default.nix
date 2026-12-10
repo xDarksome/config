@@ -11,6 +11,7 @@
 # The hotspot runs on ap0, a second interface on the same card as wlo1, so
 # x16 can stay connected to Wi-Fi meanwhile. The card runs one channel at a
 # time, so hotspot.nu puts the hotspot on wlo1's channel when it's connected.
+# If Wi-Fi is off, start turns it on and stop turns it off again.
 {
   config,
   pkgs,

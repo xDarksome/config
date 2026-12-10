@@ -5,6 +5,8 @@ const ap = "ap0"
 const profile = "hotspot"
 const password_file = "/etc/nixos-secrets/hotspot-password"
 const secrets_file = "/run/hotspot/secrets"
+# Set when start turned Wi-Fi on, so stop turns it off again.
+const radio_marker = "/run/hotspot/radio-was-off"
 
 # Band and channel for the hotspot. While wlo1 is connected the hotspot
 # must share its channel; the card can host on 2.4 GHz channels 1-13 and on
@@ -75,17 +77,38 @@ def start [] {
     print -e "Mullvad isn't connected: clients get no internet until it is."
   }
 
-  let channel = pick-channel
-  print $"Hotspot on band ($channel.band), channel ($channel.channel)"
-
   # Undo everything if any step fails, so a retry starts clean.
   try {
+    radio-on
+    let channel = pick-channel
+    print $"Hotspot on band ($channel.band), channel ($channel.channel)"
     bring-up $channel $password
   } catch {|err|
     rm --force $secrets_file
     stop
     error make {msg: $err.msg}
   }
+}
+
+# With Wi-Fi off in NetworkManager the card is "unavailable" and so is ap0.
+# Turning it on would let wlo1 join a known network, possibly on a channel
+# the hotspot can't share, so wlo1 doesn't autoconnect until stop.
+def radio-on [] {
+  if (nmcli radio wifi | str trim) == "enabled" {
+    return
+  }
+  print "Turning Wi-Fi on for the hotspot"
+  touch $radio_marker
+  nmcli device set $card autoconnect no
+  nmcli radio wifi on
+  for _ in 1..40 {
+    let state = ^nmcli -g GENERAL.STATE device show $card | complete | get stdout | str trim
+    if not ($state | str starts-with "20") {
+      return
+    }
+    sleep 250ms
+  }
+  error make {msg: $"($card) stays unavailable with Wi-Fi on. Check `rfkill list` for a block."}
 }
 
 def bring-up [channel: record, password: string] {
@@ -108,6 +131,11 @@ def stop [] {
   nmcli connection down $profile | complete | ignore
   if ($"/sys/class/net/($ap)" | path exists) {
     iw dev $ap del
+  }
+  if ($radio_marker | path exists) {
+    nmcli radio wifi off
+    nmcli device set $card autoconnect yes | complete | ignore
+    rm $radio_marker
   }
 }
 
