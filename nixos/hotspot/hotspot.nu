@@ -26,15 +26,36 @@ def pick-channel [] {
   }
 }
 
+# wlo1's MAC with the locally administered bit set and the last bit
+# flipped: the card refuses to bring up a second interface with the same MAC.
+def ap-mac [] {
+  open --raw $"/sys/class/net/($card)/address"
+  | str trim
+  | split row ":"
+  | each { into int --radix 16 }
+  | enumerate
+  | each {|octet|
+    match $octet.index {
+      0 => ($octet.item | bits or 0x02)
+      5 => ($octet.item | bits xor 0x01)
+      _ => $octet.item
+    }
+  }
+  | each {|n| ($n | format number).lowerhex | str substring 2.. | fill --alignment right --character "0" --width 2 }
+  | str join ":"
+}
+
+# NetworkManager state 30 is "disconnected": managed and ready to activate.
 def wait-for-device [] {
-  for _ in 1..40 {
-    let state = nmcli -g GENERAL.STATE device show $ap | complete
-    if $state.exit_code == 0 and ($state.stdout | str starts-with "30") {
+  mut state = ""
+  for _ in 1..60 {
+    $state = ^nmcli -g GENERAL.STATE device show $ap | complete | get stdout | str trim
+    if ($state | str starts-with "30") {
       return
     }
     sleep 250ms
   }
-  error make {msg: $"NetworkManager didn't pick up ($ap)"}
+  error make {msg: $"NetworkManager didn't make ($ap) ready, its state is: ($state)"}
 }
 
 def start [] {
@@ -57,8 +78,19 @@ def start [] {
   let channel = pick-channel
   print $"Hotspot on band ($channel.band), channel ($channel.channel)"
 
+  # Undo everything if any step fails, so a retry starts clean.
+  try {
+    bring-up $channel $password
+  } catch {|err|
+    rm --force $secrets_file
+    stop
+    error make {msg: $err.msg}
+  }
+}
+
+def bring-up [channel: record, password: string] {
   if not ($"/sys/class/net/($ap)" | path exists) {
-    iw dev $card interface add $ap type __ap
+    iw dev $card interface add $ap type __ap addr (ap-mac)
   }
   wait-for-device
 
@@ -68,8 +100,7 @@ def start [] {
   let up = nmcli --wait 30 connection up $profile ifname $ap passwd-file $secrets_file | complete
   rm $secrets_file
   if $up.exit_code != 0 {
-    stop
-    error make {msg: $"Couldn't start the hotspot: ($up.stderr | str trim)"}
+    error make {msg: $"Couldn't start the hotspot: ($up.stdout | str trim) ($up.stderr | str trim)"}
   }
 }
 

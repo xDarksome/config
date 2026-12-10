@@ -31,8 +31,8 @@ in {
       # Defaults; hotspot.nu overrides them per start.
       band = "bg";
       channel = 6;
-      # A locally administered MAC, so ap0 doesn't clash with wlo1.
-      cloned-mac-address = "stable";
+      # Keep the MAC hotspot.nu gave ap0 (derived from wlo1's, so it differs).
+      cloned-mac-address = "preserve";
     };
     wifi-security = {
       key-mgmt = "wpa-psk";
