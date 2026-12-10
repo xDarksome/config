@@ -31,7 +31,9 @@
       After = ["graphical-session.target"];
     };
     Service = {
-      ExecStart = "${pkgs.nushell}/bin/nu ${./uxplay.nu} ${pkgs.uxplay}/bin/uxplay";
+      # stdbuf: UxPlay buffers its output when it isn't a terminal, so
+      # without it the journal shows nothing.
+      ExecStart = "${pkgs.coreutils}/bin/stdbuf -oL -eL ${pkgs.nushell}/bin/nu ${./uxplay.nu} ${pkgs.uxplay}/bin/uxplay";
       Restart = "on-failure";
     };
     Install.WantedBy = ["graphical-session.target"];
