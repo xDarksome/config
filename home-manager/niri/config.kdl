@@ -1,8 +1,7 @@
 // niri (pc only). The shortcuts are ported from the COSMIC ones in
-// nixos/cosmic/config/com.system76.CosmicSettings.Shortcuts/v1/custom, the
-// same as x16's sway (home-manager/sway); the keyboard settings from
-// .../com.system76.CosmicComp/v1. ~/.config/niri links to this directory in
-// the checkout; niri reloads this file when it changes.
+// nixos/cosmic/config/com.system76.CosmicSettings.Shortcuts/v1/custom; the
+// keyboard settings from .../com.system76.CosmicComp/v1. ~/.config/niri links
+// to this directory in the checkout; niri reloads this file when it changes.
 // Check after editing: niri validate
 
 input {

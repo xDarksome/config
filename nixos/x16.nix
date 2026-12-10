@@ -140,11 +140,7 @@
   system.stateVersion = "22.05";
   home-manager.users.${username} = {
     home.stateVersion = "24.05";
-    imports = [
-      # The shared desktop home config (nixos/desktop.nix) plus sway.
-      ../home-manager/x16.nix
-      # Brave with Auto Tab Discard.
-      ../home-manager/brave
-    ];
+    # Brave with Auto Tab Discard.
+    imports = [../home-manager/brave];
   };
 }

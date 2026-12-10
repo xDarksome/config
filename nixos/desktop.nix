@@ -128,7 +128,6 @@
       inherit username;
     };
 
-    # x16 adds its own (home-manager/x16.nix) in ./x16.nix.
     users."${username}".imports = [../home-manager/desktop.nix];
   };
 }

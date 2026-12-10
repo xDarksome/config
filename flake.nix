@@ -120,7 +120,7 @@
 
       x16 = home-manager.lib.homeManagerConfiguration {
         inherit pkgs extraSpecialArgs;
-        modules = [./home-manager/x16.nix];
+        modules = [./home-manager/desktop.nix];
       };
     };
     
