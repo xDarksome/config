@@ -29,11 +29,9 @@ in {
   };
 
   # t.me pages redirect to tg:// to open the Telegram desktop app, which isn't
-  # installed, and Brave asks every time whether to launch xdg-open for it.
-  # Blocking tg:// with URLBlocklist replaced the whole t.me page with
-  # "This page is blocked". Allowing the launch from t.me instead skips the
-  # prompt; xdg-open finds no tg:// handler, so nothing opens and the t.me
-  # page stays.
+  # installed. Blocking tg:// with URLBlocklist replaced the whole t.me page
+  # with "This page is blocked", so instead Brave may launch tg:// from t.me
+  # without asking, and the handler below opens the link in Telegram Web.
   environment.etc."brave/policies/managed/telegram.json".text = builtins.toJSON {
     AutoLaunchProtocolsFromOrigins = [
       {
@@ -42,4 +40,18 @@ in {
       }
     ];
   };
+
+  # Without a tg:// handler the desktop shows an "Open With… No Apps
+  # available" dialog. The system-wide default leaves ~/.config/mimeapps.list
+  # alone.
+  environment.systemPackages = [
+    (pkgs.makeDesktopItem {
+      name = "telegram-web";
+      desktopName = "Telegram Web";
+      exec = "${pkgs.nushell}/bin/nu ${./telegram-web.nu} %u";
+      mimeTypes = ["x-scheme-handler/tg"];
+      noDisplay = true;
+    })
+  ];
+  xdg.mime.defaultApplications."x-scheme-handler/tg" = "telegram-web.desktop";
 }
