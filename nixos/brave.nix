@@ -29,10 +29,29 @@ in {
   };
 
   # t.me pages redirect to tg:// to open the Telegram desktop app, which isn't
-  # installed, and Brave asks every time whether to launch xdg-open for it.
-  # Remembered choices can only allow a scheme, never block it; the URL
-  # blocklist stops the navigation before the prompt.
+  # installed. Blocking tg:// with URLBlocklist replaced the whole t.me page
+  # with "This page is blocked", so instead Brave may launch tg:// from t.me
+  # without asking, and the handler below ignores it: the t.me page stays.
   environment.etc."brave/policies/managed/telegram.json".text = builtins.toJSON {
-    URLBlocklist = ["tg://*"];
+    AutoLaunchProtocolsFromOrigins = [
+      {
+        protocol = "tg";
+        allowed_origins = ["https://t.me"];
+      }
+    ];
   };
+
+  # Without a tg:// handler the desktop shows an "Open With… No Apps
+  # available" dialog. This one does nothing. The system-wide default leaves
+  # ~/.config/mimeapps.list alone.
+  environment.systemPackages = [
+    (pkgs.makeDesktopItem {
+      name = "ignore-tg-links";
+      desktopName = "Ignore Telegram links";
+      exec = "${pkgs.coreutils}/bin/true %u";
+      mimeTypes = ["x-scheme-handler/tg"];
+      noDisplay = true;
+    })
+  ];
+  xdg.mime.defaultApplications."x-scheme-handler/tg" = "ignore-tg-links.desktop";
 }
