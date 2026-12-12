@@ -46,7 +46,12 @@
  * speed 10, speed delay 2 ms, no acceleration, wheel 1 per 100 ms; build
  * flags: alternative speed 30, wheel 3, Shift x0.5, alternative Shift x3).
  * Dygma moves speed/16 px every 2 ms, so 10 -> 312.5 px/s and 30 -> 937.5
- * px/s. The left hand has the alternative (fast) keys.
+ * px/s. The left hand has the alternative (fast) keys. The left thumb's
+ * speed key (MK_MOD) replaces Dygma's Shift, without sending Shift. Hosts
+ * that support it (Linux) scroll smoothly.
+ *
+ * Maybe later: a short ramp-up so taps move a few pixels, and scrolling
+ * that speeds up when held.
  */
 #define F_UP (MK_UP | MK_ALT)
 #define F_DOWN (MK_DOWN | MK_ALT)
@@ -138,14 +143,15 @@
             locking;
         };
 
-        /* Dygma's mouse keys: constant speed, Shift read while moving. */
+        /* Dygma's mouse keys: constant speed, the speed key read while moving. */
         mk: mouse_keys {
             compatible = "dygma,behavior-mouse-keys";
             #binding-cells = <1>;
+            tick-ms-usb = <2>;
             speed = <313>;
             speed-alt = <938>;
-            shift-percent = <50>;
-            shift-percent-alt = <300>;
+            mod-percent = <50>;
+            mod-percent-alt = <300>;
             wheel-period-ms = <100>;
             wheel-steps = <1>;
             wheel-steps-alt = <3>;
@@ -244,7 +250,7 @@
     &trans &mk FS_LEFT    &mk FS_UP  &mk F_UP   &mk FS_DOWN &mk FS_RIGHT &mk MK_SCRL_LEFT &mk MK_SCRL_DOWN &mk MK_UP    &mk MK_SCRL_UP &mk MK_SCRL_RIGHT &trans
     &trans &mode INS_MODE &mk F_LEFT &mk F_DOWN &mk F_RIGHT &kp SPACE    &kp ESC          &mk MK_LEFT      &mk MK_DOWN  &mk MK_RIGHT   &m_click          &trans
     &trans &kp LC(Z)      &kp LC(X)  &kp LC(C)  &kp LC(V)   &none        &none            &mkp MB4         &mkp MCLK    &mkp MB5       &mkp RCLK         &trans
-    &trans &hsup 0 TAB    &kp LSHFT  &trans     &trans      &trans       &trans           &trans           &hctl 0 BSPC &mkp LCLK      &trans            &trans
+    &trans &hsup 0 TAB    &mk MK_MOD &trans     &trans      &trans       &trans           &trans           &hctl 0 BSPC &mkp LCLK      &trans            &trans
             >;
         };
 
@@ -255,7 +261,7 @@
     &trans &mk FS_LEFT &mk FS_UP  &mk F_UP   &mk FS_DOWN &mk FS_RIGHT &mk MK_SCRL_LEFT &mk MK_SCRL_DOWN &mk MK_UP   &mk MK_SCRL_UP &mk MK_SCRL_RIGHT &trans
     &trans &mode BASE  &mk F_LEFT &mk F_DOWN &mk F_RIGHT &trans       &trans           &mk MK_LEFT      &mk MK_DOWN &mk MK_RIGHT   &mode BASE        &trans
     &trans &kp LC(Z)   &kp LC(X)  &kp LC(C)  &kp LC(V)   &trans       &none            &mkp MB4         &mkp MCLK   &mkp MB5       &mkp RCLK         &trans
-    &trans &trans      &kp LSHFT  &trans     &trans      &trans       &trans           &trans           &ctl_hold   &mkp LCLK      &trans            &trans
+    &trans &trans      &mk MK_MOD &trans     &trans      &trans       &trans           &trans           &ctl_hold   &mkp LCLK      &trans            &trans
             >;
         };
 

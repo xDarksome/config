@@ -31,6 +31,6 @@ manifest:
           - lvgl
     - name: zmk-sonsei
       remote: xdarksome
-      revision: 416194a48eb17a7829597316f1f96eca6452373e
+      revision: 21f8f06a23a4f24a0737d4e3cee82a9df386f11b
   self:
     path: config
