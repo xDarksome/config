@@ -2,12 +2,17 @@
  * darksome's Dygma Sonsei layout for ZMK, ported from the Dygma configuration
  * (Bazecor backup of 2026-12-12) and simplified. Built with zmk-sonsei.
  *
- * Base is Engram with tap/hold thumbs. Modes are layers switched with &mode:
- * MOUSE ("normal" mode: mouse keys and editing), INS_MODE (typing, with Esc
- * and Enter thumbs that return to MOUSE), MOUSE2 (mouse keys reached from
- * BASE), GAME. Held layers sit above the modes so that they always win:
- * NAV, SYM, GAME2, and the Gui and Ctrl layers, which hold their modifier
- * and add the workspace / tab macros that also switch mode.
+ * Modes: exactly one is on at a time, switched with &mode.
+ *   TUI_NORM   Engram typing with tap/hold thumbs, for terminals.
+ *   TUI_MOUSE  mouse keys reached from TUI_NORM, back to TUI_NORM.
+ *   GUI_NORM   mouse keys and editing; the "normal" mode of GUI apps.
+ *   GUI_INS    typing in GUI apps; its Esc and Enter thumbs return to
+ *              GUI_NORM.
+ *   GAME       with GAME_FN on a held thumb.
+ * Held layers sit above the modes, so they always win: NAV, SYM, GAME_FN,
+ * and the WM (Gui) and CTRL layers, which hold their modifier, carry the
+ * letters, and add the workspace / tab chords that also switch mode. WM_GUI
+ * turns on with WM in GUI_NORM, for the launcher.
  *
  * Dygma's Gui, Ctrl and Alt layers repeated the letters with a modifier;
  * here the thumb holds the modifier and the layer carries the letters and
@@ -29,16 +34,16 @@
 #include <dt-bindings/zmk/pointing.h>
 #include <dt-bindings/sonsei/mouse_keys.h>
 
-#define BASE 0
-#define MOUSE 1
-#define MOUSE2 2
-#define INS_MODE 3
+#define TUI_NORM 0
+#define GUI_NORM 1
+#define TUI_MOUSE 2
+#define GUI_INS 3
 #define GAME 4
-#define GAME2 5
+#define GAME_FN 5
 #define NAV 6
 #define SYM 7
-#define SUPER 8
-#define SUPER_M 9
+#define WM 8
+#define WM_GUI 9
 #define CTRL 10
 
 /*
@@ -53,14 +58,14 @@
  * Maybe later: a short ramp-up so taps move a few pixels, and scrolling
  * that speeds up when held.
  */
-#define F_UP (MK_UP | MK_ALT)
-#define F_DOWN (MK_DOWN | MK_ALT)
-#define F_LEFT (MK_LEFT | MK_ALT)
-#define F_RIGHT (MK_RIGHT | MK_ALT)
-#define FS_UP (MK_SCRL_UP | MK_ALT)
-#define FS_DOWN (MK_SCRL_DOWN | MK_ALT)
-#define FS_LEFT (MK_SCRL_LEFT | MK_ALT)
-#define FS_RIGHT (MK_SCRL_RIGHT | MK_ALT)
+#define FAST_UP (MK_UP | MK_ALT)
+#define FAST_DOWN (MK_DOWN | MK_ALT)
+#define FAST_LEFT (MK_LEFT | MK_ALT)
+#define FAST_RIGHT (MK_RIGHT | MK_ALT)
+#define FAST_SCRL_UP (MK_SCRL_UP | MK_ALT)
+#define FAST_SCRL_DOWN (MK_SCRL_DOWN | MK_ALT)
+#define FAST_SCRL_LEFT (MK_SCRL_LEFT | MK_ALT)
+#define FAST_SCRL_RIGHT (MK_SCRL_RIGHT | MK_ALT)
 
 / {
     mk_input_listener: mk_input_listener {
@@ -70,10 +75,10 @@
 };
 
 /*
- * A chord, then a mode switch. &mode keeps a held Gui or Ctrl layer on, so
+ * A chord, then a mode switch. &mode keeps a held WM or CTRL layer on, so
  * the next chord still switches mode.
  */
-#define CHORD_TO(name, chord, layer)                                                               \
+#define CHORD_MODE(name, chord, layer)                                                               \
     ZMK_MACRO(name, wait-ms = <0>; tap-ms = <20>;                                                  \
               bindings = <&macro_tap &kp chord>, <&macro_tap_time 0>, <&macro_tap &mode layer>;)
 
@@ -87,7 +92,7 @@
     macros {
         /*
          * Switch mode: turn off the mode layers, then turn one on. Unlike
-         * &to, held layers (Nav, Sym, Gui, Ctrl, Game 2) stay on. Locking,
+         * &to, held layers (NAV, SYM, WM, CTRL, GAME_FN) stay on. Locking,
          * so the mode stays until the next switch.
          */
         mode: mode {
@@ -95,37 +100,41 @@
             #binding-cells = <1>;
             wait-ms = <0>;
             tap-ms = <0>;
-            bindings = <&macro_tap &mode_off MOUSE &mode_off MOUSE2 &mode_off INS_MODE &mode_off GAME>,
+            bindings = <&macro_tap &mode_off GUI_NORM &mode_off TUI_MOUSE &mode_off GUI_INS &mode_off GAME>,
                        <&macro_param_1to1>, <&macro_tap &mode_on MACRO_PLACEHOLDER>;
         };
 
-        LAYER_MOD(sup_hold, SUPER, LGUI)
-        LAYER_MOD(ctl_hold, CTRL, LCTRL)
+        LAYER_MOD(wm_hold, WM, LGUI)
+        LAYER_MOD(ctrl_hold, CTRL, LCTRL)
 
-        /* Workspaces (Gui+key), each with the mode it opens in. */
-        CHORD_TO(m_gy, LG(Y), BASE)
-        CHORD_TO(m_go, LG(O), BASE)
-        CHORD_TO(m_gu, LG(U), MOUSE)
-        CHORD_TO(m_gi, LG(I), BASE)
-        CHORD_TO(m_ge, LG(E), BASE)
-        CHORD_TO(m_ga, LG(A), MOUSE)
-        CHORD_TO(m_gx, LG(X), BASE)
-        CHORD_TO(m_gj, LG(J), BASE)
-        CHORD_TO(m_gk, LG(K), MOUSE)
-        CHORD_TO(m_gc, LG(C), INS_MODE)
+        /* Workspaces (Gui+key), each with the mode it opens in. TUI: */
+        CHORD_MODE(ws_y, LG(Y), TUI_NORM)
+        CHORD_MODE(ws_o, LG(O), TUI_NORM)
+        CHORD_MODE(ws_i, LG(I), TUI_NORM)
+        CHORD_MODE(ws_e, LG(E), TUI_NORM)
+        CHORD_MODE(ws_x, LG(X), TUI_NORM)
+        CHORD_MODE(ws_j, LG(J), TUI_NORM)
 
-        /* Tabs: new tab and find go to INS_MODE, close tab back to MOUSE. */
-        CHORD_TO(m_ct, LC(T), INS_MODE)
-        CHORD_TO(m_cw, LC(W), MOUSE)
-        CHORD_TO(m_cf, LC(F), INS_MODE)
+        /* GUI: */
+        CHORD_MODE(ws_u, LG(U), GUI_NORM)
+        CHORD_MODE(ws_a, LG(A), GUI_NORM)
+        CHORD_MODE(ws_k, LG(K), GUI_NORM)
 
-        /* Leaving INS_MODE. */
-        CHORD_TO(m_esc, ESC, MOUSE)
-        CHORD_TO(m_ent, RET, MOUSE)
+        /* The launcher, from GUI_NORM only (WM_GUI). */
+        CHORD_MODE(ws_launch, LG(C), GUI_INS)
 
-        /* Click into INS_MODE. */
-        ZMK_MACRO(m_click, wait-ms = <0>; tap-ms = <20>;
-                  bindings = <&macro_tap &mode INS_MODE &mkp LCLK>;)
+        /* Tabs: new tab and find go to GUI_INS, close tab back to GUI_NORM. */
+        CHORD_MODE(tab_new, LC(T), GUI_INS)
+        CHORD_MODE(tab_close, LC(W), GUI_NORM)
+        CHORD_MODE(tab_find, LC(F), GUI_INS)
+
+        /* Leaving GUI_INS. */
+        CHORD_MODE(ins_esc, ESC, GUI_NORM)
+        CHORD_MODE(ins_ent, RET, GUI_NORM)
+
+        /* Click into GUI_INS. */
+        ZMK_MACRO(click_ins, wait-ms = <0>; tap-ms = <20>;
+                  bindings = <&macro_tap &mode GUI_INS &mkp LCLK>;)
     };
 
     behaviors {
@@ -178,181 +187,181 @@
             bindings = <&mo>, <&kp>;
         };
 
-        /* Gui (+ its layer) on hold. */
-        hsup: hold_super {
+        /* Gui (+ WM) on hold. */
+        h_wm: hold_wm {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
             flavor = "hold-preferred";
             tapping-term-ms = <250>;
             quick-tap-ms = <200>;
-            bindings = <&sup_hold>, <&kp>;
+            bindings = <&wm_hold>, <&kp>;
         };
 
-        /* Ctrl (+ its layer) on hold. */
-        hctl: hold_ctrl {
+        /* Ctrl (+ CTRL) on hold. */
+        h_ctrl: hold_ctrl {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
             flavor = "hold-preferred";
             tapping-term-ms = <250>;
             quick-tap-ms = <200>;
-            bindings = <&ctl_hold>, <&kp>;
+            bindings = <&ctrl_hold>, <&kp>;
         };
 
-        /* INS_MODE thumbs: tap leaves INS_MODE, hold is SYM / Alt. */
-        hl_esc: hold_layer_esc {
+        /* GUI_INS thumbs: tap leaves GUI_INS, hold is SYM / Alt. */
+        h_sym_esc: hold_sym_esc {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
             flavor = "hold-preferred";
             tapping-term-ms = <250>;
             quick-tap-ms = <200>;
-            bindings = <&mo>, <&m_esc>;
+            bindings = <&mo>, <&ins_esc>;
         };
 
-        hm_ent: hold_mod_enter {
+        h_alt_ent: hold_alt_enter {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
             flavor = "hold-preferred";
             tapping-term-ms = <250>;
             quick-tap-ms = <200>;
             hold-while-undecided;
-            bindings = <&kp>, <&m_ent>;
+            bindings = <&kp>, <&ins_ent>;
         };
     };
 
-    /* Gui held in MOUSE: the launcher macro, even when a chord switched to MOUSE. */
+    /* WM held in GUI_NORM: the launcher chord, even when a chord switched to GUI_NORM. */
     conditional_layers {
         compatible = "zmk,conditional-layers";
 
-        super_mouse {
-            if-layers = <SUPER MOUSE>;
-            then-layer = <SUPER_M>;
+        wm_gui {
+            if-layers = <WM GUI_NORM>;
+            then-layer = <WM_GUI>;
         };
     };
 
     keymap {
         compatible = "zmk,keymap";
 
-        base {
-            display-name = "Base";
+        tui_norm {
+            display-name = "TUI normal";
             bindings = <
-    &none &none       &mode GAME      &none       &none &none        &none &none &none          &none       &none        &none
-    &none &kp B       &kp Y           &kp O       &kp U &mode MOUSE2 &none &kp L &kp D          &kp W       &kp V        &none
-    &none &kp C       &kp I           &kp E       &kp A &kp Z        &kp Q &kp H &kp T          &kp S       &kp N        &none
-    &none &kp G       &kp X           &kp J       &kp K &none        &none &kp R &kp M          &kp F       &kp P        &none
-    &none &hsup 0 TAB &hm LSHFT SPACE &hl NAV DEL &none &none        &none &none &hm LCTRL BSPC &hl SYM ESC &hm LALT RET &none
+    &none &none       &mode GAME      &none       &none &none           &none &none &none          &none       &none        &none
+    &none &kp B       &kp Y           &kp O       &kp U &mode TUI_MOUSE &none &kp L &kp D          &kp W       &kp V        &none
+    &none &kp C       &kp I           &kp E       &kp A &kp Z           &kp Q &kp H &kp T          &kp S       &kp N        &none
+    &none &kp G       &kp X           &kp J       &kp K &none           &none &kp R &kp M          &kp F       &kp P        &none
+    &none &h_wm 0 TAB &hm LSHFT SPACE &hl NAV DEL &none &none           &none &none &hm LCTRL BSPC &hl SYM ESC &hm LALT RET &none
             >;
         };
 
-        mouse {
-            display-name = "Mouse";
+        gui_norm {
+            display-name = "GUI normal";
             bindings = <
-    &trans &trans         &trans     &trans     &trans      &trans       &trans           &trans           &trans       &trans         &trans            &trans
-    &trans &mk FS_LEFT    &mk FS_UP  &mk F_UP   &mk FS_DOWN &mk FS_RIGHT &mk MK_SCRL_LEFT &mk MK_SCRL_DOWN &mk MK_UP    &mk MK_SCRL_UP &mk MK_SCRL_RIGHT &trans
-    &trans &mode INS_MODE &mk F_LEFT &mk F_DOWN &mk F_RIGHT &kp SPACE    &kp ESC          &mk MK_LEFT      &mk MK_DOWN  &mk MK_RIGHT   &m_click          &trans
-    &trans &kp LC(Z)      &kp LC(X)  &kp LC(C)  &kp LC(V)   &none        &none            &mkp MB4         &mkp MCLK    &mkp MB5       &mkp RCLK         &trans
-    &trans &hsup 0 TAB    &mk MK_MOD &trans     &trans      &trans       &trans           &trans           &hctl 0 BSPC &mkp LCLK      &trans            &trans
+    &trans &trans             &trans           &trans        &trans             &trans              &trans           &trans           &trans         &trans         &trans            &trans
+    &trans &mk FAST_SCRL_LEFT &mk FAST_SCRL_UP &mk FAST_UP   &mk FAST_SCRL_DOWN &mk FAST_SCRL_RIGHT &mk MK_SCRL_LEFT &mk MK_SCRL_DOWN &mk MK_UP      &mk MK_SCRL_UP &mk MK_SCRL_RIGHT &trans
+    &trans &mode GUI_INS      &mk FAST_LEFT    &mk FAST_DOWN &mk FAST_RIGHT     &kp SPACE           &kp ESC          &mk MK_LEFT      &mk MK_DOWN    &mk MK_RIGHT   &click_ins        &trans
+    &trans &kp LC(Z)          &kp LC(X)        &kp LC(C)     &kp LC(V)          &none               &none            &mkp MB4         &mkp MCLK      &mkp MB5       &mkp RCLK         &trans
+    &trans &h_wm 0 TAB        &mk MK_MOD       &trans        &trans             &trans              &trans           &trans           &h_ctrl 0 BSPC &mkp LCLK      &trans            &trans
             >;
         };
 
-        mouse2 {
-            display-name = "Mouse 2";
+        tui_mouse {
+            display-name = "TUI mouse";
             bindings = <
-    &trans &trans      &trans     &trans     &trans      &trans       &trans           &trans           &trans      &trans         &trans            &trans
-    &trans &mk FS_LEFT &mk FS_UP  &mk F_UP   &mk FS_DOWN &mk FS_RIGHT &mk MK_SCRL_LEFT &mk MK_SCRL_DOWN &mk MK_UP   &mk MK_SCRL_UP &mk MK_SCRL_RIGHT &trans
-    &trans &mode BASE  &mk F_LEFT &mk F_DOWN &mk F_RIGHT &trans       &trans           &mk MK_LEFT      &mk MK_DOWN &mk MK_RIGHT   &mode BASE        &trans
-    &trans &kp LC(Z)   &kp LC(X)  &kp LC(C)  &kp LC(V)   &trans       &none            &mkp MB4         &mkp MCLK   &mkp MB5       &mkp RCLK         &trans
-    &trans &trans      &mk MK_MOD &trans     &trans      &trans       &trans           &trans           &ctl_hold   &mkp LCLK      &trans            &trans
+    &trans &trans             &trans           &trans        &trans             &trans              &trans           &trans           &trans      &trans         &trans            &trans
+    &trans &mk FAST_SCRL_LEFT &mk FAST_SCRL_UP &mk FAST_UP   &mk FAST_SCRL_DOWN &mk FAST_SCRL_RIGHT &mk MK_SCRL_LEFT &mk MK_SCRL_DOWN &mk MK_UP   &mk MK_SCRL_UP &mk MK_SCRL_RIGHT &trans
+    &trans &mode TUI_NORM     &mk FAST_LEFT    &mk FAST_DOWN &mk FAST_RIGHT     &trans              &trans           &mk MK_LEFT      &mk MK_DOWN &mk MK_RIGHT   &mode TUI_NORM    &trans
+    &trans &kp LC(Z)          &kp LC(X)        &kp LC(C)     &kp LC(V)          &trans              &none            &mkp MB4         &mkp MCLK   &mkp MB5       &mkp RCLK         &trans
+    &trans &trans             &mk MK_MOD       &trans        &trans             &trans              &trans           &trans           &ctrl_hold  &mkp LCLK      &trans            &trans
             >;
         };
 
-        insert {
-            display-name = "Insert";
+        gui_ins {
+            display-name = "GUI insert";
             bindings = <
-    &none &none  &none  &none  &none  &none  &none        &none  &none         &none          &none           &none
-    &none &trans &trans &trans &trans &none  &kp LS(RET)  &trans &trans        &trans         &trans          &none
-    &none &trans &trans &trans &trans &trans &trans       &trans &trans        &trans         &trans          &none
-    &none &trans &trans &trans &trans &none  &none        &trans &trans        &trans         &trans          &none
-    &none &trans &trans &trans &none  &none  &none        &none  &hctl 0 BSPC  &hl_esc SYM 0  &hm_ent LALT 0  &none
+    &none &none  &none  &none  &none  &none  &none       &none  &none          &none            &none             &none
+    &none &trans &trans &trans &trans &none  &kp LS(RET) &trans &trans         &trans           &trans            &none
+    &none &trans &trans &trans &trans &trans &trans      &trans &trans         &trans           &trans            &none
+    &none &trans &trans &trans &trans &none  &none       &trans &trans         &trans           &trans            &none
+    &none &trans &trans &trans &none  &none  &none       &none  &h_ctrl 0 BSPC &h_sym_esc SYM 0 &h_alt_ent LALT 0 &none
             >;
         };
 
         game {
             display-name = "Game";
             bindings = <
-    &trans    &trans       &trans          &trans        &trans &trans &trans &trans &trans &trans     &trans &trans
-    &trans    &trans       &trans          &trans        &trans &kp F1 &trans &trans &trans &trans     &trans &trans
-    &trans    &trans       &trans          &trans        &trans &kp F2 &trans &trans &trans &trans     &trans &trans
-    &kp LSHFT &hm LSHFT G  &trans          &trans        &trans &kp F3 &trans &trans &trans &trans     &trans &trans
-    &trans    &hm LALT TAB &hl GAME2 SPACE &hm LCTRL DEL &trans &trans &trans &trans &trans &mode BASE &trans &trans
+    &trans    &trans       &trans            &trans        &trans &trans &trans &trans &trans &trans         &trans &trans
+    &trans    &trans       &trans            &trans        &trans &kp F1 &trans &trans &trans &trans         &trans &trans
+    &trans    &trans       &trans            &trans        &trans &kp F2 &trans &trans &trans &trans         &trans &trans
+    &kp LSHFT &hm LSHFT G  &trans            &trans        &trans &kp F3 &trans &trans &trans &trans         &trans &trans
+    &trans    &hm LALT TAB &hl GAME_FN SPACE &hm LCTRL DEL &trans &trans &trans &trans &trans &mode TUI_NORM &trans &trans
             >;
         };
 
-        game2 {
-            display-name = "Game 2";
+        game_fn {
+            display-name = "Game fn";
             bindings = <
-    &trans &trans &trans &trans &trans &trans  &trans &trans &trans &trans &trans &trans
-    &trans &kp V  &kp W  &kp D  &kp L  &kp F4  &trans &trans &trans &trans &trans &trans
-    &trans &kp N  &kp S  &kp T  &kp H  &kp F5  &trans &trans &trans &trans &trans &trans
-    &trans &kp P  &kp F  &kp M  &kp R  &kp F6  &trans &trans &trans &trans &trans &trans
-    &trans &trans &trans &trans &trans &trans  &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
+    &trans &kp V  &kp W  &kp D  &kp L  &kp F4 &trans &trans &trans &trans &trans &trans
+    &trans &kp N  &kp S  &kp T  &kp H  &kp F5 &trans &trans &trans &trans &trans &trans
+    &trans &kp P  &kp F  &kp M  &kp R  &kp F6 &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
             >;
         };
 
         nav {
             display-name = "Nav";
             bindings = <
-    &none &none             &none           &none           &none            &none &none &none           &none           &none          &none         &none
-    &none &kp DEL           &kp HOME        &kp UP          &kp END          &none &none &kp N1          &kp N2          &kp N3         &kp BSPC      &none
-    &none &kp TAB           &kp LEFT        &kp DOWN        &kp RIGHT        &none &none &kp N4          &kp N5          &kp N6         &none         &none
-    &none &hm LGUI SPACE    &hm LALT PG_UP  &hm LCTRL INS   &hm LSHFT PG_DN  &none &none &hm RSHFT N7    &hm RCTRL N8    &hm RALT N9    &hm RGUI ESC  &none
-    &none &trans            &trans          &trans          &none            &none &none &none           &trans          &kp N0         &trans        &none
+    &none &none          &none          &none         &none           &none &none &none        &none        &none       &none        &none
+    &none &kp DEL        &kp HOME       &kp UP        &kp END         &none &none &kp N1       &kp N2       &kp N3      &kp BSPC     &none
+    &none &kp TAB        &kp LEFT       &kp DOWN      &kp RIGHT       &none &none &kp N4       &kp N5       &kp N6      &none        &none
+    &none &hm LGUI SPACE &hm LALT PG_UP &hm LCTRL INS &hm LSHFT PG_DN &none &none &hm RSHFT N7 &hm RCTRL N8 &hm RALT N9 &hm RGUI ESC &none
+    &none &trans         &trans         &trans        &none           &none &none &none        &trans       &kp N0      &trans       &none
             >;
         };
 
         sym {
             display-name = "Symbols";
             bindings = <
-    &none &none      &none      &none      &none      &none      &none      &none      &none      &none      &none      &none
-    &none &kp PIPE   &kp AMPS   &kp LBRC   &kp RBRC   &kp PRCNT  &none      &kp LBKT   &kp RBKT   &kp GRAVE  &kp EXCL   &none
-    &none &kp EQUAL  &kp DQT    &kp COLON  &kp SEMI   &kp DLLR   &kp TILDE  &kp COMMA  &kp DOT    &kp SQT    &kp QMARK  &none
-    &none &kp MINUS  &kp PLUS   &kp LT     &kp GT     &kp CARET  &kp BSLH   &kp LPAR   &kp RPAR   &kp STAR   &kp FSLH   &none
-    &none &kp HASH   &kp UNDER  &kp AT     &none      &none      &none      &none      &none      &none      &none      &none
+    &none &none     &none     &none     &none    &none     &none     &none     &none    &none     &none     &none
+    &none &kp PIPE  &kp AMPS  &kp LBRC  &kp RBRC &kp PRCNT &none     &kp LBKT  &kp RBKT &kp GRAVE &kp EXCL  &none
+    &none &kp EQUAL &kp DQT   &kp COLON &kp SEMI &kp DLLR  &kp TILDE &kp COMMA &kp DOT  &kp SQT   &kp QMARK &none
+    &none &kp MINUS &kp PLUS  &kp LT    &kp GT   &kp CARET &kp BSLH  &kp LPAR  &kp RPAR &kp STAR  &kp FSLH  &none
+    &none &kp HASH  &kp UNDER &kp AT    &none    &none     &none     &none     &none    &none     &none     &none
             >;
         };
 
-        /* Gui held: the letters, with the workspace macros, in every mode. */
-        super {
-            display-name = "Gui";
+        /* Gui held: the letters, with the workspace chords, in every mode. */
+        wm {
+            display-name = "WM";
             bindings = <
-    &none &none  &none  &none  &none  &none  &none  &none  &none           &none  &none  &none
-    &none &kp B  &m_gy  &m_go  &m_gu  &none  &none  &kp L  &kp D           &kp W  &kp V  &none
-    &none &kp C  &m_gi  &m_ge  &m_ga  &kp Z  &kp Q  &kp H  &kp T           &kp S  &kp N  &none
-    &none &kp G  &m_gx  &m_gj  &m_gk  &none  &none  &kp R  &kp M           &kp F  &kp P  &none
-    &none &trans &trans &trans &none  &none  &none  &none  &hm LCTRL BSPC  &trans &trans &none
+    &none &none  &none  &none  &none &none &none &none &none          &none  &none  &none
+    &none &kp B  &ws_y  &ws_o  &ws_u &none &none &kp L &kp D          &kp W  &kp V  &none
+    &none &kp C  &ws_i  &ws_e  &ws_a &kp Z &kp Q &kp H &kp T          &kp S  &kp N  &none
+    &none &kp G  &ws_x  &ws_j  &ws_k &none &none &kp R &kp M          &kp F  &kp P  &none
+    &none &trans &trans &trans &none &none &none &none &hm LCTRL BSPC &trans &trans &none
             >;
         };
 
-        /* Gui held in MOUSE (a conditional layer): the launcher opens in INS_MODE. */
-        super_mouse {
-            display-name = "Gui (mouse)";
+        /* Gui held in GUI_NORM (a conditional layer): the launcher opens in GUI_INS. */
+        wm_gui {
+            display-name = "WM (GUI)";
             bindings = <
-    &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
-    &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
-    &trans &m_gc  &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
-    &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
-    &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans     &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans     &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
+    &trans &ws_launch &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans     &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans     &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
             >;
         };
 
-        /* Ctrl held: letters, with the tab macros. */
+        /* Ctrl held: letters, with the tab chords. */
         ctrl {
             display-name = "Ctrl";
             bindings = <
-    &none &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none
-    &none &kp B  &kp Y  &kp O  &kp U  &none  &none  &kp L  &kp D  &m_cw  &kp V  &none
-    &none &kp C  &kp I  &kp E  &kp A  &kp Z  &kp Q  &kp H  &m_ct  &kp S  &kp N  &none
-    &none &kp G  &kp X  &kp J  &kp K  &none  &none  &kp R  &kp M  &m_cf  &kp P  &none
-    &none &trans &trans &trans &none  &none  &none  &none  &none  &none  &none  &none
+    &none &none  &none  &none  &none &none &none &none &none    &none      &none &none
+    &none &kp B  &kp Y  &kp O  &kp U &none &none &kp L &kp D    &tab_close &kp V &none
+    &none &kp C  &kp I  &kp E  &kp A &kp Z &kp Q &kp H &tab_new &kp S      &kp N &none
+    &none &kp G  &kp X  &kp J  &kp K &none &none &kp R &kp M    &tab_find  &kp P &none
+    &none &trans &trans &trans &none &none &none &none &none    &none      &none &none
             >;
         };
     };
