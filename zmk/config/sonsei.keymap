@@ -7,8 +7,7 @@
  *   TUI_MOUSE  mouse keys reached from TUI_NORM, back to TUI_NORM.
  *   GUI_NORM   mouse keys and editing; the "normal" mode of GUI apps.
  *   GUI_INS    typing in GUI apps; its Esc thumb returns to GUI_NORM, its
- *              Enter thumb sends Enter and returns. Esc is on Q, as in
- *              GUI_NORM.
+ *              Enter thumb sends Enter and returns.
  *   GAME       with GAME_FN on a held thumb.
  * Held layers sit above the modes, so they always win: NAV, SYM, GAME_FN,
  * and the WM (Gui) and CTRL layers, which hold their modifier, carry the
@@ -279,7 +278,7 @@
             bindings = <
     &none &none  &none  &none  &none  &none  &none       &none  &none          &none                    &none             &none
     &none &trans &trans &trans &trans &none  &kp LS(RET) &trans &trans         &trans                   &trans            &none
-    &none &trans &trans &trans &trans &trans &kp ESC     &trans &trans         &trans                   &trans            &none
+    &none &trans &trans &trans &trans &trans &trans      &trans &trans         &trans                   &trans            &none
     &none &trans &trans &trans &trans &none  &none       &trans &trans         &trans                   &trans            &none
     &none &trans &trans &trans &none  &none  &none       &none  &h_ctrl 0 BSPC &h_sym_mode SYM GUI_NORM &h_alt_ent LALT 0 &none
             >;
