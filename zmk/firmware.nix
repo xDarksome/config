@@ -5,8 +5,7 @@
 #   nix build .#sonsei-firmware-logging  # with a USB log console
 #   nix run .#sonsei-flash -- status     # zmk-sonsei's flash.py
 #
-# zmk/flash.nu builds and flashes in one go, or flashes the firmware CI
-# released on GitHub (--release).
+# zmk/flash.nu builds and flashes in one go, or flashes a CI build (--ci).
 {
   lib,
   zmk-nix,
@@ -101,7 +100,8 @@ in {
   sonsei-firmware = firmware;
   sonsei-firmware-logging = build true;
 
-  # Python with pyserial, for running a flash.py downloaded from the release.
+  # Python with pyserial, for running the flash.py that comes with a CI build
+  # (zmk/flash.nu --ci).
   sonsei-flash-env = python3.withPackages (ps: [ps.pyserial]);
 
   # zmk-sonsei's flasher, from the same revision the firmware is built with.

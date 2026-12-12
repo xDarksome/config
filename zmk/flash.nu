@@ -1,24 +1,28 @@
 #!/usr/bin/env nu
 
-# Flash the Sonsei's ZMK firmware: built locally with Nix, or the one CI
-# released on GitHub.
+# Flash the Sonsei's ZMK firmware: built locally with Nix, or built by CI.
 #
-#   nu zmk/flash.nu              # build and flash
-#   nu zmk/flash.nu --release    # flash the "sonsei-zmk" release instead
-#   nu zmk/flash.nu --logging    # the build with a USB log console
+#   nu zmk/flash.nu                    # build and flash
+#   nu zmk/flash.nu --ci               # flash CI's build of the current branch
+#   nu zmk/flash.nu --ci --branch main # ... of another branch
+#   nu zmk/flash.nu --logging          # the build with a USB log console
 #   nu zmk/flash.nu --from-dygma
+#
+# CI publishes each branch's latest build as the "sonsei-zmk-<branch>" release
+# ("/" in the branch name becomes "-").
 #
 # From ZMK, the keyboard restarts into Dygma's bootloader by a 1200-baud
 # touch. From Dygma's firmware (--from-dygma), it asks for a press of the
 # top-left key and erases Dygma's settings on the way.
 def main [
-  --release     # flash the firmware CI released on GitHub, instead of building it
-  --logging     # the build with a USB log console
-  --from-dygma  # the keyboard runs Dygma's firmware, not ZMK
+  --ci              # flash CI's build instead of building locally
+  --branch: string  # with --ci: the branch whose build to flash (default: the current one)
+  --logging         # the build with a USB log console
+  --from-dygma      # the keyboard runs Dygma's firmware, not ZMK
 ] {
   let flake = ($env.FILE_PWD | path dirname)
 
-  let flash = if $release { release $logging $flake } else { build $logging $flake }
+  let flash = if $ci { ci $logging $flake $branch } else { build $logging $flake }
 
   let exe = $flash.flasher.0
   let args = ($flash.flasher | skip 1)
@@ -44,16 +48,33 @@ def build [logging: bool, flake: string] {
   {image: $"($firmware)/Wireless_neuron.bin", flasher: [$"($flasher)/bin/sonsei-flash"]}
 }
 
-# Downloads the firmware and flash.py from the "sonsei-zmk" release, and
-# runs flash.py with Python and pyserial from Nix.
-def release [logging: bool, flake: string] {
-  let base = "https://github.com/xDarksome/config/releases/download/sonsei-zmk"
+# Downloads CI's build of a branch (the image, flash.py and the commit it was
+# built from) from the branch's release, and runs flash.py with Python and
+# pyserial from Nix.
+def ci [logging: bool, flake: string, branch?: string] {
+  let branch = if $branch != null { $branch } else { ^git -C $flake branch --show-current | str trim }
+  if $branch == "" {
+    error make {msg: "not on a branch: pass --branch"}
+  }
+
+  let tag = $"sonsei-zmk-($branch | str replace --all '/' '-')"
+  let base = $"https://github.com/xDarksome/config/releases/download/($tag)"
   let name = if $logging { "Wireless_neuron-logging.bin" } else { "Wireless_neuron.bin" }
   let dir = (mktemp -d -t sonsei-zmk.XXXXXX)
 
-  for file in [$name flash.py] {
-    print $"Downloading ($base)/($file)..."
-    ^curl --fail --silent --show-error --location --output $"($dir)/($file)" $"($base)/($file)"
+  print $"Downloading CI's build of ($branch) from the ($tag) release..."
+  for file in [$name flash.py commit.txt] {
+    let result = (^curl --fail --silent --show-error --location --output $"($dir)/($file)" $"($base)/($file)" | complete)
+    if $result.exit_code != 0 {
+      error make {msg: $"no CI build of ($branch) to download: ($base)/($file): ($result.stderr | str trim)"}
+    }
+  }
+
+  let built = (open --raw $"($dir)/commit.txt" | str trim)
+  let local = (^git -C $flake rev-parse $"refs/heads/($branch)" | complete)
+  print $"CI built ($branch) at ($built | str substring 0..6)."
+  if $local.exit_code == 0 and ($local.stdout | str trim) != $built {
+    print $"(ansi yellow)Your local ($branch) is at ($local.stdout | str trim | str substring 0..6): CI may still be building it, or it isn't pushed.(ansi reset)"
   }
 
   let python = (^nix build --no-link --print-out-paths $"($flake)#sonsei-flash-env" | str trim)
