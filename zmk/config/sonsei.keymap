@@ -67,7 +67,8 @@
 /*
  * A chord, then a mode switch. The switch turns off only the mode layers,
  * not &to's every layer, so a held Gui or Ctrl layer stays on and the next
- * chord still switches mode.
+ * chord still switches mode. Locking, like &to: &to locks the mode it turns
+ * on, and only a locking switch can turn a locked layer off.
  */
 #define CHORD_TO(name, chord, layer)                                                               \
     ZMK_MACRO(name, wait-ms = <0>; tap-ms = <20>;                                                  \
@@ -117,12 +118,14 @@
             compatible = "zmk,behavior-toggle-layer";
             #binding-cells = <1>;
             toggle-mode = "on";
+            locking;
         };
 
         mode_off: mode_off {
             compatible = "zmk,behavior-toggle-layer";
             #binding-cells = <1>;
             toggle-mode = "off";
+            locking;
         };
 
         /* Dygma's mouse keys: constant speed, Shift read while moving. */
