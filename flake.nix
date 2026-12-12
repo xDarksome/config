@@ -28,6 +28,10 @@
     serpantinum.inputs.serpantinum-wallpapers.follows = "";
     serpantinum-ski.url = "git+https://github.com/ilyamiro/Ski?rev=13cf910797e87808fd418999db91c0a1dbae99b0&shallow=1";
     serpantinum-ski.flake = false;
+
+    # Builds the Dygma Sonsei's ZMK firmware (zmk/).
+    zmk-nix.url = "github:lilyinstarlight/zmk-nix";
+    zmk-nix.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs = {
@@ -99,9 +103,23 @@
       };
     };
 
-    packages.${system} = {
-      # nix build .#installer-iso
-      installer-iso = self.nixosConfigurations.installer.config.system.build.isoImage;
+    packages = let
+      # The Dygma Sonsei's ZMK firmware and flasher (zmk/firmware.nix):
+      # nix build .#sonsei-firmware, or nu zmk/flash.nu to build and flash.
+      sonsei = sys:
+        nixpkgs.legacyPackages.${sys}.callPackage ./zmk/firmware.nix {
+          zmk-nix = inputs.zmk-nix.legacyPackages.${sys};
+        };
+    in {
+      ${system} =
+        {
+          # nix build .#installer-iso
+          installer-iso = self.nixosConfigurations.installer.config.system.build.isoImage;
+        }
+        // sonsei system;
+
+      # The Mac the keyboard is also used with.
+      aarch64-darwin = sonsei "aarch64-darwin";
     };
 
     # Boot the ISO in a VM, install a test host and boot it: nix flake check
