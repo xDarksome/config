@@ -41,9 +41,28 @@
       westRoot = "config";
       inherit src;
     }).overrideAttrs {
+      # Git shows its transfer progress only on a terminal, unless given
+      # --progress, and then updates one line with carriage returns, which
+      # Nix's log prints only once the line ends. Here the download progress
+      # becomes a line per 10 %, with the size and speed so far; the server's
+      # own steps show only once done.
       buildPhase = ''
         runHook preBuild
-        west update --narrow --fetch-opt=--depth=1
+        west update --narrow --fetch-opt=--depth=1 --fetch-opt=--progress 2>&1 |
+          stdbuf -o0 tr '\r' '\n' |
+          awk '
+            /^remote: (Enumerating|Counting|Compressing)/ && !/done/ { next }
+            /^(Receiving|Resolving)/ {
+              step = substr($0, 1, 9)
+              if (/done/) { last[step] = 0 }
+              else {
+                pct = $0; sub(/%.*/, "", pct); sub(/.* /, "", pct)
+                if (pct - last[step] < 10) next
+                last[step] = pct
+              }
+            }
+            { print; fflush() }
+          '
         runHook postBuild
       '';
     };
