@@ -27,6 +27,7 @@
 #include <behaviors.dtsi>
 #include <dt-bindings/zmk/keys.h>
 #include <dt-bindings/zmk/pointing.h>
+#include <dt-bindings/sonsei/mouse_keys.h>
 
 #define BASE 0
 #define MOUSE 1
@@ -45,46 +46,22 @@
  * speed 10, speed delay 2 ms, no acceleration, wheel 1 per 100 ms; build
  * flags: alternative speed 30, wheel 3, Shift x0.5, alternative Shift x3).
  * Dygma moves speed/16 px every 2 ms, so 10 -> 312.5 px/s and 30 -> 937.5
- * px/s. Values here are px/s and wheel detents/s, at constant speed.
+ * px/s. The left hand has the alternative (fast) keys.
  */
-#define MV 313    /* 312.5 px/s */
-#define MV_S 156  /* with Shift: x0.5 */
-#define FMV 938   /* fast keys: 937.5 px/s */
-#define FMV_S 2813 /* fast keys with Shift: x3 */
-#define SC 10     /* 1 detent per 100 ms */
-#define SC_S 5    /* with Shift: x0.5 */
-#define FSC 30    /* fast keys: 3 per 100 ms */
-#define FSC_S 90  /* fast keys with Shift: x3 */
+#define F_UP (MK_UP | MK_ALT)
+#define F_DOWN (MK_DOWN | MK_ALT)
+#define F_LEFT (MK_LEFT | MK_ALT)
+#define F_RIGHT (MK_RIGHT | MK_ALT)
+#define FS_UP (MK_SCRL_UP | MK_ALT)
+#define FS_DOWN (MK_SCRL_DOWN | MK_ALT)
+#define FS_LEFT (MK_SCRL_LEFT | MK_ALT)
+#define FS_RIGHT (MK_SCRL_RIGHT | MK_ALT)
 
-/* A key that picks its binding by whether Shift is held when pressed. */
-#define SHIFT_MORPH(name, normal, shifted)                                                         \
-    name: name {                                                                                   \
-        compatible = "zmk,behavior-mod-morph";                                                     \
-        #binding-cells = <0>;                                                                      \
-        bindings = <normal>, <shifted>;                                                            \
-        mods = <(MOD_LSFT|MOD_RSFT)>;                                                              \
-        keep-mods = <(MOD_LSFT|MOD_RSFT)>;                                                         \
+/ {
+    mk_input_listener: mk_input_listener {
+        compatible = "zmk,input-listener";
+        device = <&mk>;
     };
-
-/* Move (mv), fast move (fmv), scroll (sc) and fast scroll (fsc) in 4 directions. */
-#define MOUSE_KEYS(pfx, beh, val, val_s, up, dn)                                                   \
-    SHIFT_MORPH(pfx##_u, &beh MOVE_Y((up) * (val)), &beh MOVE_Y((up) * (val_s)))                   \
-    SHIFT_MORPH(pfx##_d, &beh MOVE_Y((dn) * (val)), &beh MOVE_Y((dn) * (val_s)))                   \
-    SHIFT_MORPH(pfx##_l, &beh MOVE_X(-(val)), &beh MOVE_X(-(val_s)))                               \
-    SHIFT_MORPH(pfx##_r, &beh MOVE_X(val), &beh MOVE_X(val_s))
-
-/* Constant speed, no acceleration. */
-&mmv {
-    time-to-max-speed-ms = <0>;
-    acceleration-exponent = <0>;
-    trigger-period-ms = <8>;
-};
-
-/* Whole detents every 100 ms, like Dygma's wheel delay. */
-&msc {
-    time-to-max-speed-ms = <0>;
-    acceleration-exponent = <0>;
-    trigger-period-ms = <100>;
 };
 
 /* A chord, then a mode switch. */
@@ -131,10 +108,18 @@
     };
 
     behaviors {
-        MOUSE_KEYS(mv, mmv, MV, MV_S, -1, 1)
-        MOUSE_KEYS(fmv, mmv, FMV, FMV_S, -1, 1)
-        MOUSE_KEYS(sc, msc, SC, SC_S, 1, -1)
-        MOUSE_KEYS(fsc, msc, FSC, FSC_S, 1, -1)
+        /* Dygma's mouse keys: constant speed, Shift read while moving. */
+        mk: mouse_keys {
+            compatible = "dygma,behavior-mouse-keys";
+            #binding-cells = <1>;
+            speed = <313>;
+            speed-alt = <938>;
+            shift-percent = <50>;
+            shift-percent-alt = <300>;
+            wheel-period-ms = <100>;
+            wheel-steps = <1>;
+            wheel-steps-alt = <3>;
+        };
 
         /* Modifier on hold, held at once while undecided. */
         hm: hold_mod {
@@ -224,22 +209,22 @@
         mouse {
             display-name = "Mouse";
             bindings = <
-    &trans &trans       &trans    &trans    &trans    &trans    &trans  &trans   &trans       &trans    &trans    &trans
-    &trans &fsc_l       &fsc_u    &fmv_u    &fsc_d    &fsc_r    &sc_l   &sc_d    &mv_u        &sc_u     &sc_r     &trans
-    &trans &to INS_MODE &fmv_l    &fmv_d    &fmv_r    &kp SPACE &kp ESC &mv_l    &mv_d        &mv_r     &m_click  &trans
-    &trans &kp LC(Z)    &kp LC(X) &kp LC(C) &kp LC(V) &none     &none   &mkp MB4 &mkp MCLK    &mkp MB5  &mkp RCLK &trans
-    &trans &hsupm 0 TAB &kp LSHFT &trans    &trans    &trans    &trans  &trans   &hctl 0 BSPC &mkp LCLK &trans    &trans
+    &trans &trans       &trans     &trans     &trans      &trans       &trans           &trans           &trans       &trans         &trans            &trans
+    &trans &mk FS_LEFT  &mk FS_UP  &mk F_UP   &mk FS_DOWN &mk FS_RIGHT &mk MK_SCRL_LEFT &mk MK_SCRL_DOWN &mk MK_UP    &mk MK_SCRL_UP &mk MK_SCRL_RIGHT &trans
+    &trans &to INS_MODE &mk F_LEFT &mk F_DOWN &mk F_RIGHT &kp SPACE    &kp ESC          &mk MK_LEFT      &mk MK_DOWN  &mk MK_RIGHT   &m_click          &trans
+    &trans &kp LC(Z)    &kp LC(X)  &kp LC(C)  &kp LC(V)   &none        &none            &mkp MB4         &mkp MCLK    &mkp MB5       &mkp RCLK         &trans
+    &trans &hsupm 0 TAB &kp LSHFT  &trans     &trans      &trans       &trans           &trans           &hctl 0 BSPC &mkp LCLK      &trans            &trans
             >;
         };
 
         mouse2 {
             display-name = "Mouse 2";
             bindings = <
-    &trans &trans    &trans    &trans    &trans    &trans &trans &trans   &trans    &trans    &trans    &trans
-    &trans &fsc_l    &fsc_u    &fmv_u    &fsc_d    &fsc_r &sc_l  &sc_d    &mv_u     &sc_u     &sc_r     &trans
-    &trans &to BASE  &fmv_l    &fmv_d    &fmv_r    &trans &trans &mv_l    &mv_d     &mv_r     &to BASE  &trans
-    &trans &kp LC(Z) &kp LC(X) &kp LC(C) &kp LC(V) &trans &none  &mkp MB4 &mkp MCLK &mkp MB5  &mkp RCLK &trans
-    &trans &trans    &kp LSHFT &trans    &trans    &trans &trans &trans   &ctl_hold &mkp LCLK &trans    &trans
+    &trans &trans      &trans     &trans     &trans      &trans       &trans           &trans           &trans      &trans         &trans            &trans
+    &trans &mk FS_LEFT &mk FS_UP  &mk F_UP   &mk FS_DOWN &mk FS_RIGHT &mk MK_SCRL_LEFT &mk MK_SCRL_DOWN &mk MK_UP   &mk MK_SCRL_UP &mk MK_SCRL_RIGHT &trans
+    &trans &to BASE    &mk F_LEFT &mk F_DOWN &mk F_RIGHT &trans       &trans           &mk MK_LEFT      &mk MK_DOWN &mk MK_RIGHT   &to BASE          &trans
+    &trans &kp LC(Z)   &kp LC(X)  &kp LC(C)  &kp LC(V)   &trans       &none            &mkp MB4         &mkp MCLK   &mkp MB5       &mkp RCLK         &trans
+    &trans &trans      &kp LSHFT  &trans     &trans      &trans       &trans           &trans           &ctl_hold   &mkp LCLK      &trans            &trans
             >;
         };
 
