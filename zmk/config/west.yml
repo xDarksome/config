@@ -1,0 +1,19 @@
+# ZMK and the Sonsei module. Both are pinned to exact revisions: the Nix
+# build (../firmware.nix) fetches them as one fixed-output derivation, whose
+# hash changes with them. After changing a revision, update zephyrDepsHash.
+manifest:
+  remotes:
+    - name: zmkfirmware
+      url-base: https://github.com/zmkfirmware
+    - name: xdarksome
+      url-base: https://github.com/xDarksome
+  projects:
+    - name: zmk
+      remote: zmkfirmware
+      revision: 4dd95d7840eb3d5a3f59bb29fbf1ab054715ef85
+      import: app/west.yml
+    - name: zmk-sonsei
+      remote: xdarksome
+      revision: f4306dbdadf22b4e7d4c809570e2030c238bf439
+  self:
+    path: config
