@@ -1,0 +1,71 @@
+# Builds the Dygma Sonsei's ZMK firmware (zmk/) with Nix when zmk/ changes,
+# and on main replaces the "sonsei-zmk" release with it. `nu zmk/flash.nu
+# --release` flashes that release.
+name: Sonsei ZMK firmware
+
+on:
+  push:
+    paths:
+      - zmk/**
+      - .github/workflows/sonsei-zmk.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@v31
+
+      # The Nix store between runs: the West dependencies and the toolchain.
+      - uses: nix-community/cache-nix-action@v6
+        with:
+          primary-key: sonsei-zmk-${{ hashFiles('zmk/**', 'flake.lock') }}
+          restore-prefixes-first-match: sonsei-zmk-
+
+      - name: Build
+        run: |
+          nix build -L .#sonsei-firmware -o result
+          nix build -L .#sonsei-firmware-logging -o result-logging
+          deps="$(nix build --no-link --print-out-paths .#sonsei-firmware.westDeps)"
+          mkdir firmware
+          cp result/Wireless_neuron.bin result/keyscanner.bin firmware/
+          cp result-logging/Wireless_neuron.bin firmware/Wireless_neuron-logging.bin
+          cp "$deps/zmk-sonsei/scripts/flash.py" firmware/
+          ls -l firmware
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sonsei-zmk-${{ github.sha }}
+          path: firmware/
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: sonsei-zmk-release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: sonsei-zmk-${{ github.sha }}
+          path: firmware
+
+      - name: Replace the sonsei-zmk release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release delete sonsei-zmk --cleanup-tag --yes || true
+          gh release create sonsei-zmk firmware/* --target "$GITHUB_SHA" \
+            --title "Sonsei ZMK firmware (${GITHUB_SHA:0:7})" \
+            --notes "ZMK for the Dygma Sonsei, built from zmk/ at ${GITHUB_SHA}. Wireless_neuron.bin is sealed for Dygma's bootloader; flash it with nu zmk/flash.nu --release."
