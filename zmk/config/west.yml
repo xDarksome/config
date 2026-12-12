@@ -11,7 +11,24 @@ manifest:
     - name: zmk
       remote: zmkfirmware
       revision: 4dd95d7840eb3d5a3f59bb29fbf1ab054715ef85
-      import: app/west.yml
+      # Only the projects an nRF52840 build needs: ZMK's manifest otherwise
+      # imports every Zephyr module (57 projects, about 3 GB).
+      import:
+        file: app/west.yml
+        name-allowlist:
+          - zephyr
+          - cmsis
+          - cmsis_6
+          - hal_nordic
+          - mbedtls
+          - picolibc
+          - tinycrypt
+          - segger
+          - nanopb
+          - zmk-studio-messages
+          - zcbor
+          # ZMK's Kconfig refers to LVGL's options, even without a display.
+          - lvgl
     - name: zmk-sonsei
       remote: xdarksome
       revision: f4306dbdadf22b4e7d4c809570e2030c238bf439

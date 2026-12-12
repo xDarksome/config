@@ -16,8 +16,10 @@ def main [
   let flake = ($env.FILE_PWD | path dirname)
   let package = if $logging { "sonsei-firmware-logging" } else { "sonsei-firmware" }
 
+  # -L prints the build's own log: the West projects as they are fetched,
+  # then the compile.
   print $"Building ($package)..."
-  let firmware = (^nix build --no-link --print-out-paths $"($flake)#($package)" | str trim)
+  let firmware = (^nix build -L --no-link --print-out-paths $"($flake)#($package)" | str trim)
 
   let flash = (^nix build --no-link --print-out-paths $"($flake)#sonsei-flash" | str trim)
   let flasher = $"($flash)/bin/sonsei-flash"

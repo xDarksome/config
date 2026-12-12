@@ -20,43 +20,61 @@
     hash = "sha256-4U1HggnMofTcfBY8lO1yJ5Z0bVSTZNZ5FgU2Ca98LAE=";
   };
 
+  src = lib.fileset.toSource {
+    root = ./.;
+    fileset = ./config;
+  };
+
+  # The West dependencies of ./config/west.yml: ZMK, Zephyr and its modules.
+  # After changing a revision there, update the hash: build, and take the one
+  # Nix reports.
+  #
+  # zmk-nix runs a plain `west update`, which clones every project with its
+  # full history. Here each project is fetched at its pinned revision only
+  # (--narrow, depth 1). The fetched files are the same either way. West
+  # can't fetch in parallel: it only updates projects from ZMK's and Zephyr's
+  # imports in one sequential run.
+  westDeps =
+    (zmk-nix.fetchZephyrDeps {
+      name = "sonsei-zmk-west-deps";
+      hash = "sha256-v6umZe94hvh553iIxsHzBr9d6nuqHoBrc4rzy/dYM7g=";
+      westRoot = "config";
+      inherit src;
+    }).overrideAttrs {
+      buildPhase = ''
+        runHook preBuild
+        west update --narrow --fetch-opt=--depth=1
+        runHook postBuild
+      '';
+    };
+
   build = logging:
-    zmk-nix.buildKeyboard ({
-        name = "sonsei-zmk${lib.optionalString logging "-logging"}";
+    zmk-nix.buildKeyboard {
+      name = "sonsei-zmk${lib.optionalString logging "-logging"}";
+      inherit src westDeps;
+      zephyrDepsHash = westDeps.outputHash;
 
-        src = lib.fileset.toSource {
-          root = ./.;
-          fileset = ./config;
-        };
+      board = "sonsei";
+      snippets = lib.optional logging "zmk-usb-logging";
+      extraCmakeFlags = lib.optional logging "-DCONFIG_KSCAN_LOG_LEVEL_DBG=y";
 
-        board = "sonsei";
-        snippets = lib.optional logging "zmk-usb-logging";
-        extraCmakeFlags = lib.optional logging "-DCONFIG_KSCAN_LOG_LEVEL_DBG=y";
+      nativeBuildInputs = [python3];
 
-        # The West dependencies of ./config/west.yml. Update it after changing a
-        # revision there: build, and take the hash Nix reports.
-        zephyrDepsHash = "sha256-IgvmzUWrsuipnGny2zq7Xakfw5h9Y2ea1Yvptg0tnzw=";
+      installPhase = ''
+        runHook preInstall
+        mkdir $out
+        python3 "$(west list -f '{abspath}' zmk-sonsei)/scripts/seal.py" zephyr/zmk.bin $out/Wireless_neuron.bin
+        cp ${keyscanner} $out/keyscanner.bin
+        cp zephyr/zmk.hex zephyr/zmk.elf $out/
+        runHook postInstall
+      '';
 
-        nativeBuildInputs = [python3];
-
-        installPhase = ''
-          runHook preInstall
-          mkdir $out
-          python3 "$(west list -f '{abspath}' zmk-sonsei)/scripts/seal.py" zephyr/zmk.bin $out/Wireless_neuron.bin
-          cp ${keyscanner} $out/keyscanner.bin
-          cp zephyr/zmk.hex zephyr/zmk.elf $out/
-          runHook postInstall
-        '';
-
-        meta = {
-          description = "ZMK firmware for the Dygma Sonsei";
-          license = lib.licenses.mit;
-          platforms = lib.platforms.all;
-        };
-      }
-      # The logging build shares the plain build's West dependencies rather
-      # than downloading them again under another name.
-      // lib.optionalAttrs logging {inherit (firmware) westDeps;});
+      meta = {
+        description = "ZMK firmware for the Dygma Sonsei";
+        license = lib.licenses.mit;
+        platforms = lib.platforms.all;
+      };
+    };
 
   firmware = build false;
 in {
@@ -68,7 +86,7 @@ in {
     name = "sonsei-flash";
     runtimeInputs = [(python3.withPackages (ps: [ps.pyserial]))];
     text = ''
-      exec python3 ${firmware.westDeps}/zmk-sonsei/scripts/flash.py "$@"
+      exec python3 ${westDeps}/zmk-sonsei/scripts/flash.py "$@"
     '';
   };
 }
