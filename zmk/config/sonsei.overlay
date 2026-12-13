@@ -1,8 +1,10 @@
 /*
- * LEDs as in the Dygma setup: every layer dark (palette entry 12 is black),
- * except LED 52 in red (entry 1) while GAME (layer 4) is on.
+ * LEDs show the mode: white in INSERT (palette entry 0), blue in NORMAL
+ * (entry 8), dark in GAME (entry 12, black) except LED 52 in red (entry 1).
+ * Held layers (GAME_FN, NAV, SYM, WM, WM_GUI, CTRL) keep the mode's colours.
  */
 &kscan0 {
-    led-layer-colors = [0c];
-    led-overrides = [04 34 01];
+    led-layer-colors = [00 08 0c];
+    led-overrides = [02 34 01];
+    led-skip-layers = [03 04 05 06 07 08];
 };
