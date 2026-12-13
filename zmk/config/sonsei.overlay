@@ -1,10 +1,10 @@
 /*
- * LEDs show the mode: white in INSERT (palette entry 0), blue in NORMAL
- * (entry 8), dark in GAME (entry 12, black) except LED 52 in red (entry 1).
- * Held layers (GAME_FN, NAV, SYM, WM, WM_GUI, CTRL) keep the mode's colours.
+ * LEDs dark (palette entry 12 is black) except LED 52, which shows the mode:
+ * white in INSERT (entry 0), blue in NORMAL (entry 8), red in GAME (entry 1).
+ * Held layers (GAME_FN, NAV, SYM, WM, WM_GUI, CTRL) keep the mode's LEDs.
  */
 &kscan0 {
-    led-layer-colors = [00 08 0c];
-    led-overrides = [02 34 01];
+    led-layer-colors = [0c];
+    led-overrides = [00 34 00  01 34 08  02 34 01];
     led-skip-layers = [03 04 05 06 07 08];
 };

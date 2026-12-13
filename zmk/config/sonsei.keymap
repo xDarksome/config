@@ -9,8 +9,8 @@
  * INSERT (a plain hold-tap) and the mouse speed key in NORMAL, where a tap
  * switches only if the key was pressed alone (tap-if-alone), so tapping it
  * while moving the pointer doesn't switch mode. GAME, with GAME_FN on a held
- * thumb, is a third mode reached from INSERT. The LEDs show the mode: white
- * in INSERT, blue in NORMAL, dark in GAME.
+ * thumb, is a third mode reached from INSERT. One LED shows the mode:
+ * white in INSERT, blue in NORMAL, red in GAME.
  * Held layers sit above the modes, so they always win: NAV, SYM, GAME_FN,
  * and the WM (Gui) and CTRL layers, which hold their modifier, carry the
  * letters, and add the workspace / tab chords that also switch mode. WM_GUI
@@ -256,7 +256,7 @@
             bindings = <
     &trans &trans             &trans           &trans        &trans             &trans              &trans           &trans           &trans         &trans                 &trans            &trans
     &trans &mk FAST_SCRL_LEFT &mk FAST_SCRL_UP &mk FAST_UP   &mk FAST_SCRL_DOWN &mk FAST_SCRL_RIGHT &mk MK_SCRL_LEFT &mk MK_SCRL_DOWN &mk MK_UP      &mk MK_SCRL_UP         &mk MK_SCRL_RIGHT &trans
-    &trans &mode INSERT       &mk FAST_LEFT    &mk FAST_DOWN &mk FAST_RIGHT     &none               &none            &mk MK_LEFT      &mk MK_DOWN    &mk MK_RIGHT           &click_ins        &trans
+    &trans &none              &mk FAST_LEFT    &mk FAST_DOWN &mk FAST_RIGHT     &none               &none            &mk MK_LEFT      &mk MK_DOWN    &mk MK_RIGHT           &click_ins        &trans
     &trans &kp LC(Z)          &kp LC(X)        &kp LC(C)     &kp LC(V)          &none               &none            &mkp MB4         &mkp MCLK      &mkp MB5               &mkp RCLK         &trans
     &trans &h_wm 0 TAB        &mkp LCLK        &trans        &trans             &trans              &trans           &trans           &h_ctrl 0 BSPC &mk_mode MK_MOD INSERT &trans            &trans
             >;
