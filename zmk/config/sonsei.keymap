@@ -5,10 +5,10 @@
  * Two modes, one on at a time, switched with &mode:
  *   INSERT  Engram typing with tap/hold thumbs.
  *   NORMAL  mouse keys and editing.
- * The right home thumb switches between them on a tap. Held, it is SYM in
- * INSERT (a plain hold-tap) and the mouse speed key in NORMAL, where a tap
- * switches only if the key was pressed alone (tap-if-alone), so tapping it
- * while moving the pointer doesn't switch mode. GAME, with GAME_FN on a held
+ * The right home thumb switches between them on a tap. In INSERT, held, it
+ * is SYM (a plain hold-tap). In NORMAL a tap switches only if the key was
+ * pressed alone (tap-if-alone), so tapping it while moving the pointer
+ * doesn't switch mode. GAME, with GAME_FN on a held
  * thumb, is a third mode reached from INSERT. One LED shows the mode:
  * white in INSERT, blue in NORMAL, red in GAME.
  * Held layers sit above the modes, so they always win: NAV, SYM, GAME_FN,
@@ -51,9 +51,10 @@
  * speed 10, speed delay 2 ms, no acceleration, wheel 1 per 100 ms; build
  * flags: alternative speed 30, wheel 3, Shift x0.5, alternative Shift x3).
  * Dygma moves speed/16 px every 2 ms, so 10 -> 312.5 px/s and 30 -> 937.5
- * px/s. The left hand has the alternative (fast) keys. Holding the right
- * home thumb (the speed key, MK_MOD) replaces Dygma's Shift, without
- * sending Shift. Hosts that support it (Linux) scroll smoothly.
+ * px/s. The left hand has the alternative (fast) keys. Holding the normal
+ * and the fast key of one direction at once is three times fast, as fast +
+ * Shift was in Dygma: 2812.5 px/s, 9 detents per 100 ms. Hosts that support
+ * it (Linux) scroll smoothly.
  *
  * Maybe later: a short ramp-up so taps move a few pixels, and scrolling
  * that speeds up when held.
@@ -148,18 +149,18 @@
             locking;
         };
 
-        /* Dygma's mouse keys: constant speed, the speed key read while moving. */
+        /* Dygma's mouse keys: constant speed, no acceleration. */
         mk: mouse_keys {
             compatible = "dygma,behavior-mouse-keys";
             #binding-cells = <1>;
             tick-ms-usb = <2>;
             speed = <313>;
             speed-alt = <938>;
-            mod-percent = <50>;
-            mod-percent-alt = <300>;
+            speed-both = <2813>;
             wheel-period-ms = <100>;
             wheel-steps = <1>;
             wheel-steps-alt = <3>;
+            wheel-steps-both = <9>;
         };
 
         /* Modifier on hold, held at once while undecided. */
@@ -184,13 +185,13 @@
         };
 
         /*
-         * NORMAL's mode key: the mouse speed key while held, and a tap
-         * switches mode only if no other key was down or pressed meanwhile.
+         * NORMAL's mode key: a tap switches mode only if no other key was
+         * down or pressed meanwhile. Nothing on hold.
          */
-        mk_mode: mouse_speed_mode {
+        mode_alone: mode_tap_alone {
             compatible = "dygma,behavior-tap-if-alone";
             #binding-cells = <2>;
-            bindings = <&mk>, <&mode>;
+            bindings = <&none>, <&mode>;
             tapping-term-ms = <250>;
         };
 
@@ -254,11 +255,11 @@
         normal {
             display-name = "Normal";
             bindings = <
-    &trans &trans             &trans           &trans        &trans             &trans              &trans           &trans           &trans         &trans                 &trans            &trans
-    &trans &mk FAST_SCRL_LEFT &mk FAST_SCRL_UP &mk FAST_UP   &mk FAST_SCRL_DOWN &mk FAST_SCRL_RIGHT &mk MK_SCRL_LEFT &mk MK_SCRL_DOWN &mk MK_UP      &mk MK_SCRL_UP         &mk MK_SCRL_RIGHT &trans
-    &trans &none              &mk FAST_LEFT    &mk FAST_DOWN &mk FAST_RIGHT     &none               &none            &mk MK_LEFT      &mk MK_DOWN    &mk MK_RIGHT           &click_ins        &trans
-    &trans &kp LC(Z)          &kp LC(X)        &kp LC(C)     &kp LC(V)          &none               &none            &mkp MB4         &mkp MCLK      &mkp MB5               &mkp RCLK         &trans
-    &trans &h_wm 0 TAB        &mkp LCLK        &trans        &trans             &trans              &trans           &trans           &h_ctrl 0 BSPC &mk_mode MK_MOD INSERT &trans            &trans
+    &trans &trans             &trans           &trans        &trans             &trans              &trans           &trans           &trans         &trans               &trans            &trans
+    &trans &mk FAST_SCRL_LEFT &mk FAST_SCRL_UP &mk FAST_UP   &mk FAST_SCRL_DOWN &mk FAST_SCRL_RIGHT &mk MK_SCRL_LEFT &mk MK_SCRL_DOWN &mk MK_UP      &mk MK_SCRL_UP       &mk MK_SCRL_RIGHT &trans
+    &trans &none              &mk FAST_LEFT    &mk FAST_DOWN &mk FAST_RIGHT     &none               &none            &mk MK_LEFT      &mk MK_DOWN    &mk MK_RIGHT         &click_ins        &trans
+    &trans &kp LC(Z)          &kp LC(X)        &kp LC(C)     &kp LC(V)          &none               &none            &mkp MB4         &mkp MCLK      &mkp MB5             &mkp RCLK         &trans
+    &trans &h_wm 0 TAB        &mkp LCLK        &trans        &trans             &trans              &trans           &trans           &h_ctrl 0 BSPC &mode_alone 0 INSERT &trans            &trans
             >;
         };
 
