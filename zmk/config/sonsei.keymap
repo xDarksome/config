@@ -51,8 +51,7 @@
  * speed 10, speed delay 2 ms, no acceleration, wheel 1 per 100 ms; build
  * flags: alternative speed 30, wheel 3, Shift x0.5, alternative Shift x3).
  * Dygma moves speed/16 px every 2 ms, so 10 -> 312.5 px/s and 30 -> 937.5
- * px/s. The left hand has the alternative (fast) keys. Each hand moves the
- * pointer with a 3x3 block: diagonals on the corners, arrows in the middle. Holding the normal
+ * px/s. The left hand has the alternative (fast) keys. Holding the normal
  * and the fast key of one direction at once is three times fast, as fast +
  * Shift was in Dygma: 2812.5 px/s, 9 detents per 100 ms. Hosts that support
  * it (Linux) scroll smoothly.
@@ -60,10 +59,6 @@
  * Maybe later: a short ramp-up so taps move a few pixels, and scrolling
  * that speeds up when held.
  */
-#define FAST_UP_LEFT (MK_UP_LEFT | MK_ALT)
-#define FAST_UP_RIGHT (MK_UP_RIGHT | MK_ALT)
-#define FAST_DOWN_LEFT (MK_DOWN_LEFT | MK_ALT)
-#define FAST_DOWN_RIGHT (MK_DOWN_RIGHT | MK_ALT)
 #define FAST_UP (MK_UP | MK_ALT)
 #define FAST_DOWN (MK_DOWN | MK_ALT)
 #define FAST_LEFT (MK_LEFT | MK_ALT)
@@ -260,11 +255,11 @@
         normal {
             display-name = "Normal";
             bindings = <
-    &trans &trans             &trans             &trans        &trans              &trans              &trans           &trans           &trans         &trans               &trans            &trans
-    &trans &mk FAST_SCRL_LEFT &mk FAST_UP_LEFT   &mk FAST_UP   &mk FAST_UP_RIGHT   &mk FAST_SCRL_RIGHT &mk MK_SCRL_LEFT &mk MK_UP_LEFT   &mk MK_UP      &mk MK_UP_RIGHT      &mk MK_SCRL_RIGHT &trans
-    &trans &none              &mk FAST_LEFT      &mk FAST_DOWN &mk FAST_RIGHT      &mk FAST_SCRL_UP    &mk MK_SCRL_UP   &mk MK_LEFT      &mk MK_DOWN    &mk MK_RIGHT         &click_ins        &trans
-    &trans &kp LC(Z)          &mk FAST_DOWN_LEFT &kp LC(C)     &mk FAST_DOWN_RIGHT &mk FAST_SCRL_DOWN  &mk MK_SCRL_DOWN &mk MK_DOWN_LEFT &mkp MCLK      &mk MK_DOWN_RIGHT    &mkp RCLK         &trans
-    &trans &h_wm 0 TAB        &mkp LCLK          &trans        &trans              &trans              &trans           &trans           &h_ctrl 0 BSPC &mode_alone 0 INSERT &trans            &trans
+    &trans &trans             &trans           &trans        &trans             &trans              &trans           &trans           &trans         &trans               &trans            &trans
+    &trans &mk FAST_SCRL_LEFT &mk FAST_SCRL_UP &mk FAST_UP   &mk FAST_SCRL_DOWN &mk FAST_SCRL_RIGHT &mk MK_SCRL_LEFT &mk MK_SCRL_DOWN &mk MK_UP      &mk MK_SCRL_UP       &mk MK_SCRL_RIGHT &trans
+    &trans &none              &mk FAST_LEFT    &mk FAST_DOWN &mk FAST_RIGHT     &none               &none            &mk MK_LEFT      &mk MK_DOWN    &mk MK_RIGHT         &click_ins        &trans
+    &trans &kp LC(Z)          &kp LC(X)        &kp LC(C)     &kp LC(V)          &none               &none            &mkp MB4         &mkp MCLK      &mkp MB5             &mkp RCLK         &trans
+    &trans &h_wm 0 TAB        &mkp LCLK        &trans        &trans             &trans              &trans           &trans           &h_ctrl 0 BSPC &mode_alone 0 INSERT &trans            &trans
             >;
         };
 
