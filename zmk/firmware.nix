@@ -37,7 +37,7 @@
   westDeps =
     (zmk-nix.fetchZephyrDeps {
       name = "sonsei-zmk-west-deps";
-      hash = "sha256-ZXWP9/77oN/VSobEpi4Y6p/AybLLMvjtyjq/YG1l+/Y=";
+      hash = "sha256-pd5XoevPY/RTJL8Ljq+LN1I5qa44NyTVHtvwxKw95Ho=";
       westRoot = "config";
       inherit src;
     }).overrideAttrs {
