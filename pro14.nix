@@ -1,7 +1,8 @@
 # Work MacBook Pro 14 (Apple Silicon, MDM-managed), as close to the Linux
 # setup as macOS allows: AeroSpace with the niri keys, an external keyboard
 # that behaves like on Linux (Karabiner-Elements), and the shared terminal
-# tools from home-manager. Nix itself is the Determinate install.
+# tools from home-manager. Nix itself is the Determinate install, and
+# Karabiner-Elements comes from its official installer (see below).
 #
 #   darwin-rebuild switch --flake ~/config#pro14
 #
@@ -211,7 +212,10 @@ in {
     inactive_color = "0x00000000";
   };
 
-  services.karabiner-elements.enable = true;
+  # Karabiner-Elements itself is installed with its official installer, not
+  # nix-darwin's services.karabiner-elements: that module expects the launch
+  # agent files Karabiner moved into its app in v15, and its activation fails
+  # (nix-darwin/nix-darwin#1041). Its rules come from home-manager below.
 
   home-manager = {
     useGlobalPkgs = true;
