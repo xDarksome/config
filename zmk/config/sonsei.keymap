@@ -19,6 +19,10 @@
  * the macros, so it works the same in every mode. The Alt layer is gone:
  * Enter-hold is Alt.
  *
+ * Outputs: the right half's top row selects USB (index finger) or
+ * Bluetooth (middle finger) until the next restart, when the slide switch
+ * decides again. Nav's top-right key clears the current Bluetooth pairing.
+ *
  * Positions follow the 5x12 matrix row by row; row 4, columns 4-7 are not
  * keys. Timings from the Dygma setup: tapping term 250 ms, quick tap
  * 200 ms; modifiers are held while a hold-tap is undecided (the "speculative
@@ -32,6 +36,8 @@
 #include <behaviors.dtsi>
 #include <dt-bindings/zmk/keys.h>
 #include <dt-bindings/zmk/pointing.h>
+#include <dt-bindings/zmk/outputs.h>
+#include <dt-bindings/zmk/bt.h>
 #include <dt-bindings/sonsei/mouse_keys.h>
 
 #define TUI_NORM 0
@@ -245,11 +251,11 @@
         tui_norm {
             display-name = "TUI normal";
             bindings = <
-    &none &none       &mode GAME      &none       &none &none           &none &none &none          &none       &none        &none
-    &none &kp B       &kp Y           &kp O       &kp U &mode TUI_MOUSE &none &kp L &kp D          &kp W       &kp V        &none
-    &none &kp C       &kp I           &kp E       &kp A &kp Z           &kp Q &kp H &kp T          &kp S       &kp N        &none
-    &none &kp G       &kp X           &kp J       &kp K &none           &none &kp R &kp M          &kp F       &kp P        &none
-    &none &h_wm 0 TAB &hm LSHFT SPACE &hl NAV DEL &none &none           &none &none &hm LCTRL BSPC &hl SYM ESC &hm LALT RET &none
+    &none &none       &mode GAME      &none       &none &none           &none &out OUT_USB &out OUT_BLE   &none       &none        &none
+    &none &kp B       &kp Y           &kp O       &kp U &mode TUI_MOUSE &none &kp L        &kp D          &kp W       &kp V        &none
+    &none &kp C       &kp I           &kp E       &kp A &kp Z           &kp Q &kp H        &kp T          &kp S       &kp N        &none
+    &none &kp G       &kp X           &kp J       &kp K &none           &none &kp R        &kp M          &kp F       &kp P        &none
+    &none &h_wm 0 TAB &hm LSHFT SPACE &hl NAV DEL &none &none           &none &none        &hm LCTRL BSPC &hl SYM ESC &hm LALT RET &none
             >;
         };
 
@@ -278,7 +284,7 @@
         gui_ins {
             display-name = "GUI insert";
             bindings = <
-    &none &none  &none  &none  &none  &none  &none       &none  &none          &none                    &none             &none
+    &none &none  &none  &none  &none  &none  &none       &trans &trans         &none                    &none             &none
     &none &trans &trans &trans &trans &none  &kp LS(RET) &trans &trans         &trans                   &trans            &none
     &none &trans &trans &trans &trans &trans &trans      &trans &trans         &trans                   &trans            &none
     &none &trans &trans &trans &trans &none  &none       &trans &trans         &trans                   &trans            &none
@@ -311,7 +317,7 @@
         nav {
             display-name = "Nav";
             bindings = <
-    &none &none          &none          &none         &none           &none &none &none        &none        &none       &none        &none
+    &none &none          &none          &none         &none           &none &none &none        &none        &none       &none        &bt BT_CLR
     &none &kp DEL        &kp HOME       &kp UP        &kp END         &none &none &kp N1       &kp N2       &kp N3      &kp BSPC     &none
     &none &kp TAB        &kp LEFT       &kp DOWN      &kp RIGHT       &none &none &kp N4       &kp N5       &kp N6      &none        &none
     &none &hm LGUI SPACE &hm LALT PG_UP &hm LCTRL INS &hm LSHFT PG_DN &none &none &hm RSHFT N7 &hm RCTRL N8 &hm RALT N9 &hm RGUI ESC &none
