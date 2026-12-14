@@ -84,6 +84,20 @@
         name = "Linux";
         selected = true;
         virtual_hid_keyboard.keyboard_type_v2 = "ansi";
+        # The Sonsei ZMK keyboard (Bluetooth) also reports itself as a
+        # pointing device (ZMK's mouse keys), and Karabiner leaves such
+        # devices alone unless told to modify them.
+        devices = [
+          {
+            identifiers = {
+              vendor_id = 7504;
+              product_id = 24926;
+              is_keyboard = true;
+              is_pointing_device = true;
+            };
+            ignore = false;
+          }
+        ];
         complex_modifications.rules = [
           {
             description = "Win+C/L/P/W: Spotlight, lock, screenshot, Mission Control";
