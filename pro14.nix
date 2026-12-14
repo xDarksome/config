@@ -221,7 +221,9 @@ in {
     useGlobalPkgs = true;
     useUserPackages = true;
     extraSpecialArgs = {inherit username;};
-    users.${username} = {
+    users.${username} = {lib, ...}: let
+      hmLib = lib.hm;
+    in {
       imports = [
         ./home-manager/nushell
         ./home-manager/git
@@ -259,7 +261,15 @@ in {
         btop
       ];
 
-      xdg.configFile."karabiner/karabiner.json".text = builtins.toJSON karabiner;
+      # A copy, not a link into the store: Karabiner saves its config by
+      # replacing the file, which would drop a symlink. Every switch puts
+      # the Nix version back, and Karabiner reloads it.
+      home.activation.karabiner = hmLib.dag.entryAfter ["writeBoundary"] ''
+        run rm -f "$HOME/.config/karabiner/karabiner.json"
+        run mkdir -p "$HOME/.config/karabiner"
+        run cp ${pkgs.writeText "karabiner.json" (builtins.toJSON karabiner)} "$HOME/.config/karabiner/karabiner.json"
+        run chmod 644 "$HOME/.config/karabiner/karabiner.json"
+      '';
 
       home.stateVersion = "26.11";
     };
