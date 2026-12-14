@@ -1,7 +1,6 @@
 {
   pkgs,
   config,
-  username,
   ...
 }: {
   home.packages = with pkgs; [
@@ -9,5 +8,12 @@
     nushellPlugins.formats
   ];
 
-  home.file.".config/nushell".source = config.lib.file.mkOutOfStoreSymlink "/home/${username}/nixos-config/home-manager/nushell";
+  # The config repo's checkout: ~/nixos-config on Linux, ~/config on the Mac.
+  home.file.".config/nushell".source = let
+    repo =
+      if pkgs.stdenv.hostPlatform.isDarwin
+      then "config"
+      else "nixos-config";
+  in
+    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/${repo}/home-manager/nushell";
 }

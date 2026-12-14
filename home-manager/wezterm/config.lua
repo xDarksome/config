@@ -57,4 +57,14 @@ config.front_end="WebGpu"
 
 config.check_for_updates = false
 
+if wezterm.target_triple:find('darwin') then
+  -- Started from AeroSpace, WezTerm doesn't have Nix on PATH; a login zsh
+  -- (set up by nix-darwin) puts it there before starting Nushell.
+  config.default_prog = { '/bin/zsh', '-l', '-c', 'exec nu' }
+  -- Alt is Meta for the shell and Helix, as on Linux, not a key for
+  -- typing accented characters.
+  config.send_composed_key_when_left_alt_is_pressed = false
+  config.send_composed_key_when_right_alt_is_pressed = false
+end
+
 return config

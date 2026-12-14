@@ -1,0 +1,265 @@
+# Work MacBook Pro 14 (Apple Silicon, MDM-managed), as close to the Linux
+# setup as macOS allows: AeroSpace with the niri keys, an external keyboard
+# that behaves like on Linux (Karabiner-Elements), and the shared terminal
+# tools from home-manager. Nix itself is the Determinate install.
+#
+#   darwin-rebuild switch --flake ~/config#pro14
+#
+# The repo is cloned to ~/config. The hostname (NA-C3HD7) is left to MDM.
+{
+  lib,
+  pkgs,
+  username,
+  ...
+}: let
+  home = "/Users/${username}";
+
+  # Keys of the external keyboard as Karabiner names them, with the name
+  # AeroSpace uses for the ones bound there.
+  letters = lib.stringToCharacters "abcdefghijklmnopqrstuvwxyz";
+  digits = lib.stringToCharacters "1234567890";
+  punctuation = [
+    "hyphen"
+    "equal_sign"
+    "open_bracket"
+    "close_bracket"
+    "backslash"
+    "semicolon"
+    "quote"
+    "grave_accent_and_tilde"
+    "comma"
+    "period"
+    "slash"
+  ];
+  keys = letters ++ digits ++ punctuation;
+
+  # The Win key (Command on a Mac) is the WM key, as Super is on niri.
+  # Karabiner turns Win+key into these modifier sets, which apps don't use,
+  # and AeroSpace binds them:
+  #   Win+key       -> ctrl+alt+cmd+key
+  #   Win+Shift+key -> ctrl+alt+cmd+shift+key
+  #   Win+Ctrl+key  -> ctrl+alt+shift+key
+  mod = "ctrl-alt-cmd";
+  modShift = "ctrl-alt-cmd-shift";
+  modCtrl = "ctrl-alt-shift";
+
+  wezterm = "${pkgs.wezterm}/Applications/WezTerm.app";
+
+  # Karabiner rules apply to external keyboards only; the built-in one stays
+  # standard macOS.
+  external = {
+    type = "device_unless";
+    identifiers = [{is_built_in_keyboard = true;}];
+  };
+  # In the terminal Ctrl stays Ctrl, for the shell and Helix.
+  notTerminal = {
+    type = "frontmost_application_unless";
+    bundle_identifiers = ["^com\\.github\\.wez\\.wezterm$"];
+  };
+
+  remap = conditions: from: fromMods: optional: to: toMods: {
+    type = "basic";
+    from = {
+      key_code = from;
+      modifiers = {
+        mandatory = fromMods;
+        inherit optional;
+      };
+    };
+    to = [
+      {
+        key_code = to;
+        modifiers = toMods;
+      }
+    ];
+    inherit conditions;
+  };
+  win = remap [external];
+  app = remap [external notTerminal];
+
+  karabiner = {
+    profiles = [
+      {
+        name = "Linux";
+        selected = true;
+        virtual_hid_keyboard.keyboard_type_v2 = "ansi";
+        complex_modifications.rules = [
+          {
+            description = "Win+C/L/P/W: Spotlight, lock, screenshot, Mission Control";
+            manipulators = [
+              (win "c" ["command"] [] "spacebar" ["left_command"])
+              (win "l" ["command"] [] "q" ["left_control" "left_command"])
+              (win "p" ["command"] [] "4" ["left_command" "left_shift"])
+              (win "w" ["command"] [] "up_arrow" ["left_control"])
+            ];
+          }
+          {
+            description = "Win+Ctrl+key for AeroSpace";
+            manipulators = map (k: win k ["command" "control"] [] k ["left_control" "left_option" "left_shift"]) keys;
+          }
+          {
+            description = "Win+key (and Win+Shift+key) for AeroSpace";
+            manipulators = map (k: win k ["command"] ["shift"] k ["left_control" "left_option" "left_command"]) keys;
+          }
+          {
+            description = "Linux text navigation outside the terminal";
+            manipulators = [
+              (app "left_arrow" ["control"] ["shift"] "left_arrow" ["left_option"])
+              (app "right_arrow" ["control"] ["shift"] "right_arrow" ["left_option"])
+              (app "up_arrow" ["control"] ["shift"] "up_arrow" ["left_option"])
+              (app "down_arrow" ["control"] ["shift"] "down_arrow" ["left_option"])
+              (app "delete_or_backspace" ["control"] [] "delete_or_backspace" ["left_option"])
+              (app "delete_forward" ["control"] [] "delete_forward" ["left_option"])
+              (app "home" ["control"] ["shift"] "up_arrow" ["left_command"])
+              (app "end" ["control"] ["shift"] "down_arrow" ["left_command"])
+              (app "home" [] ["shift"] "left_arrow" ["left_command"])
+              (app "end" [] ["shift"] "right_arrow" ["left_command"])
+            ];
+          }
+          {
+            description = "Linux Ctrl shortcuts outside the terminal (Ctrl+Tab stays)";
+            manipulators =
+              [(app "y" ["control"] [] "z" ["left_command" "left_shift"])]
+              ++ map (k: app k ["control"] ["shift"] k ["left_command"]) keys;
+          }
+        ];
+      }
+    ];
+  };
+in {
+  nixpkgs.hostPlatform = "aarch64-darwin";
+
+  # Determinate Nix manages Nix itself.
+  nix.enable = false;
+
+  system.primaryUser = username;
+  users.users.${username}.home = home;
+
+  fonts.packages = [pkgs.fira];
+
+  system.defaults = {
+    NSGlobalDomain = {
+      # Close to niri's repeat-delay 350 ms and rate 25/s (units of 15 ms).
+      InitialKeyRepeat = 23;
+      KeyRepeat = 3;
+      # Repeat keys instead of the accent pop-up.
+      ApplePressAndHoldEnabled = false;
+      NSAutomaticWindowAnimationsEnabled = false;
+    };
+    # Flat mouse acceleration, as on niri.
+    CustomUserPreferences.".GlobalPreferences" = {
+      "com.apple.mouse.scaling" = -1.0;
+      "com.apple.mouse.linear" = true;
+    };
+    dock.autohide = true;
+    # Both recommended by AeroSpace.
+    dock.expose-group-apps = true;
+    spaces.spans-displays = true;
+  };
+
+  services.aerospace = {
+    enable = true;
+    settings = {
+      gaps = {
+        inner.horizontal = 0;
+        inner.vertical = 0;
+        outer.left = 0;
+        outer.right = 0;
+        outer.top = 0;
+        outer.bottom = 0;
+      };
+      # The niri binds (home-manager/niri/config.kdl), Win as Mod.
+      mode.main.binding = let
+        workspaceKeys = ["i" "e" "a" "y" "o" "u" "x" "j" "k"];
+        workspaces = lib.listToAttrs (lib.concatLists (lib.imap1 (n: k: [
+            (lib.nameValuePair "${mod}-${k}" "workspace ${toString n}")
+            (lib.nameValuePair "${modCtrl}-${k}" "move-node-to-workspace ${toString n}")
+          ])
+          workspaceKeys));
+      in
+        workspaces
+        // {
+          "${mod}-n" = "exec-and-forget open -na '${wezterm}'";
+          "${mod}-b" = "close";
+          "${mod}-f" = "macos-native-fullscreen";
+          "${mod}-m" = "fullscreen";
+
+          "${mod}-h" = "focus left";
+          "${mod}-t" = "focus down";
+          "${mod}-d" = "focus up";
+          "${mod}-s" = "focus right";
+          "${modCtrl}-h" = "move left";
+          "${modCtrl}-t" = "move down";
+          "${modCtrl}-d" = "move up";
+          "${modCtrl}-s" = "move right";
+
+          "${mod}-minus" = "resize smart -50";
+          "${mod}-equal" = "resize smart +50";
+          "${modShift}-minus" = "resize height -50";
+          "${modShift}-equal" = "resize height +50";
+          "${modCtrl}-r" = "balance-sizes";
+        };
+    };
+  };
+
+  # The active window's border, as on niri.
+  services.jankyborders = {
+    enable = true;
+    width = 1.0;
+    hidpi = true;
+    active_color = "0xfffaa356";
+    inactive_color = "0x00000000";
+  };
+
+  services.karabiner-elements.enable = true;
+
+  home-manager = {
+    useGlobalPkgs = true;
+    useUserPackages = true;
+    extraSpecialArgs = {inherit username;};
+    users.${username} = {
+      imports = [
+        ./home-manager/nushell
+        ./home-manager/git
+        ./home-manager/gitui
+        ./home-manager/helix
+        ./home-manager/wezterm
+      ];
+
+      home.username = username;
+      home.homeDirectory = home;
+
+      # core.nix's tools, without the Linux-only ones.
+      home.packages = with pkgs; [
+        zoxide
+
+        file
+        wget
+        zip
+        unzip
+        libargon2
+
+        age
+        gnupg
+        gpg-tui
+        pinentry-curses
+
+        sops
+
+        (python3.withPackages (ps: [
+          ps.bech32
+        ]))
+
+        dua
+
+        btop
+      ];
+
+      xdg.configFile."karabiner/karabiner.json".text = builtins.toJSON karabiner;
+
+      home.stateVersion = "26.11";
+    };
+  };
+
+  system.stateVersion = 6;
+}
