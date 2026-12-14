@@ -183,6 +183,13 @@ in {
         outer.top = 0;
         outer.bottom = 0;
       };
+      # Tile WezTerm even if AeroSpace's dialog heuristics say otherwise.
+      on-window-detected = [
+        {
+          "if".app-id = "com.github.wez.wezterm";
+          run = ["layout tiling"];
+        }
+      ];
       # The niri binds (home-manager/niri/config.kdl), Win as Mod.
       mode.main.binding = let
         workspaceKeys = ["i" "e" "a" "y" "o" "u" "x" "j" "k"];

@@ -65,6 +65,13 @@ if wezterm.target_triple:find('darwin') then
   -- typing accented characters.
   config.send_composed_key_when_left_alt_is_pressed = false
   config.send_composed_key_when_right_alt_is_pressed = false
+  -- Still no title bar, but a frameless window ('NONE') counts as a dialog
+  -- for AeroSpace, which then leaves it floating.
+  config.window_decorations = 'RESIZE'
+  -- Keep running after the last window closes. If WezTerm quits, macOS
+  -- activates another app and AeroSpace follows it to its workspace,
+  -- instead of staying on the now empty one.
+  config.quit_when_all_windows_are_closed = false
 end
 
 return config
