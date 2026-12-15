@@ -81,6 +81,10 @@
     inherit conditions;
   };
   win = remap [external];
+  inTerminal = {
+    type = "frontmost_application_if";
+    bundle_identifiers = notTerminal.bundle_identifiers;
+  };
   app = remap [external notTerminal];
 
   karabiner = {
@@ -109,12 +113,16 @@
         ];
         complex_modifications.rules = [
           {
-            description = "Win+C/L/P/W: Spotlight, lock, screenshot, Mission Control";
+            description = "Win+C/L/P/W: Spotlight, lock, screenshot, Mission Control; Win+B in WezTerm";
             manipulators = [
               (win "c" ["command"] [] "spacebar" ["left_command"])
               (win "l" ["command"] [] "q" ["left_control" "left_command"])
               (win "p" ["command"] [] "4" ["left_command" "left_shift"])
               (win "w" ["command"] [] "up_arrow" ["left_control"])
+              # AeroSpace closes windows with their close button, which
+              # WezTerm's title-bar-less window lacks; WezTerm closes it on
+              # Cmd+Shift+W instead (home-manager/wezterm/config.lua).
+              (remap [external inTerminal] "b" ["command"] [] "w" ["left_command" "left_shift"])
             ];
           }
           {
