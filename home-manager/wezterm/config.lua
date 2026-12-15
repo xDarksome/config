@@ -57,4 +57,32 @@ config.front_end="WebGpu"
 
 config.check_for_updates = false
 
+if wezterm.target_triple:find('darwin') then
+  -- Started from AeroSpace, WezTerm doesn't have Nix on PATH; a login zsh
+  -- (set up by nix-darwin) puts it there before starting Nushell.
+  config.default_prog = { '/bin/zsh', '-l', '-c', 'exec nu' }
+  -- Alt is Meta for the shell and Helix, as on Linux, not a key for
+  -- typing accented characters.
+  config.send_composed_key_when_left_alt_is_pressed = false
+  config.send_composed_key_when_right_alt_is_pressed = false
+  -- Still no title bar, but a frameless window ('NONE') counts as a dialog
+  -- for AeroSpace, which then leaves it floating. Square corners, as on niri
+  -- and to fit JankyBorders' square border. No shadow: macOS draws it, with
+  -- a thin outline, in its rounded window shape, inside the square border of
+  -- the focused window.
+  config.window_decorations = 'RESIZE|MACOS_FORCE_SQUARE_CORNERS|MACOS_FORCE_DISABLE_SHADOW'
+  -- Experiment: with WebGpu, square corners rendered zoomed in and blurry.
+  config.front_end = 'OpenGL'
+  -- Without a title bar the window has no close button, which is what
+  -- AeroSpace's close presses, so on Win+B Karabiner sends Cmd+Shift+W to
+  -- WezTerm instead (pro14.nix). One tab per window: this closes the window.
+  config.keys = {
+    { key = 'w', mods = 'SUPER|SHIFT', action = wezterm.action.CloseCurrentTab { confirm = false } },
+  }
+  -- Keep running after the last window closes. If WezTerm quits, macOS
+  -- activates another app and AeroSpace follows it to its workspace,
+  -- instead of staying on the now empty one.
+  config.quit_when_all_windows_are_closed = false
+end
+
 return config
