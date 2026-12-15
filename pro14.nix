@@ -298,6 +298,20 @@ in {
         run chmod 644 "$HOME/.config/karabiner/karabiner.json"
       '';
 
+      # The wallpaper, from the repo's wallpapers/ (Git LFS: needs a
+      # `git lfs pull` in ~/config first). Set on every display and Space on
+      # each switch; a failure only warns, e.g. if MDM enforces its own.
+      home.activation.wallpaper = hmLib.dag.entryAfter ["writeBoundary"] ''
+        wallpaper="$HOME/config/wallpapers/1308922.jpg"
+        if [ ! -f "$wallpaper" ]; then
+          warnEcho "No wallpaper at $wallpaper"
+        elif head -c 40 "$wallpaper" | grep -q "git-lfs"; then
+          warnEcho "$wallpaper is a Git LFS pointer: run git lfs pull in ~/config"
+        else
+          run ${pkgs.desktoppr}/bin/desktoppr "$wallpaper" || warnEcho "Couldn't set the wallpaper"
+        fi
+      '';
+
       home.stateVersion = "26.11";
     };
   };
