@@ -200,7 +200,8 @@
         "nixpkgs": "nixpkgs_2",
         "serpantinum": "serpantinum",
         "serpantinum-ski": "serpantinum-ski",
-        "strata": "strata"
+        "strata": "strata",
+        "zmk-nix": "zmk-nix"
       }
     },
     "serpantinum": {
@@ -279,6 +280,26 @@
       "original": {
         "owner": "nix-systems",
         "repo": "default",
+        "type": "github"
+      }
+    },
+    "zmk-nix": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796517756,
+        "narHash": "sha256-7qS/OeLJRB0gqA2kdQ8IIXQjdu/eM1rW950W8ignxgo=",
+        "owner": "lilyinstarlight",
+        "repo": "zmk-nix",
+        "rev": "205bbad3d285c7a0db247ffd6954b0b94d9e59ba",
+        "type": "github"
+      },
+      "original": {
+        "owner": "lilyinstarlight",
+        "repo": "zmk-nix",
         "type": "github"
       }
     }

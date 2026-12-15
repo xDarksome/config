@@ -1,0 +1,375 @@
+/*
+ * darksome's Dygma Sonsei layout for ZMK, ported from the Dygma configuration
+ * (Bazecor backup of 2026-12-12) and simplified. Built with zmk-sonsei.
+ *
+ * Modes: exactly one is on at a time, switched with &mode.
+ *   TUI_NORM   Engram typing with tap/hold thumbs, for terminals.
+ *   TUI_MOUSE  mouse keys reached from TUI_NORM, back to TUI_NORM.
+ *   GUI_NORM   mouse keys and editing; the "normal" mode of GUI apps.
+ *   GUI_INS    typing in GUI apps; its Esc thumb returns to GUI_NORM, its
+ *              Enter thumb sends Enter and returns.
+ *   GAME       with GAME_FN on a held thumb.
+ * Held layers sit above the modes, so they always win: NAV, SYM, GAME_FN,
+ * and the WM (Gui) and CTRL layers, which hold their modifier, carry the
+ * letters, and add the workspace / tab chords that also switch mode. WM_GUI
+ * turns on with WM in GUI_NORM, for the launcher.
+ *
+ * Dygma's Gui, Ctrl and Alt layers repeated the letters with a modifier;
+ * here the thumb holds the modifier and the layer carries the letters and
+ * the macros, so it works the same in every mode. The Alt layer is gone:
+ * Enter-hold is Alt.
+ *
+ * Outputs: the right half's top row selects USB (index finger) or
+ * Bluetooth (middle finger) until the next restart, when the slide switch
+ * decides again. Nav's top-right key clears the current Bluetooth pairing.
+ *
+ * Positions follow the 5x12 matrix row by row; row 4, columns 4-7 are not
+ * keys. Timings from the Dygma setup: tapping term 250 ms, quick tap
+ * 200 ms; modifiers are held while a hold-tap is undecided (the "speculative
+ * hold" the Dygma firmware was set up with). All holds are hold-preferred:
+ * another key pressed while the hold-tap is down gets the layer or modifier,
+ * whatever the release order, as with the Dygma superkeys.
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/keys.h>
+#include <dt-bindings/zmk/pointing.h>
+#include <dt-bindings/zmk/outputs.h>
+#include <dt-bindings/zmk/bt.h>
+#include <dt-bindings/sonsei/mouse_keys.h>
+
+#define TUI_NORM 0
+#define GUI_NORM 1
+#define TUI_MOUSE 2
+#define GUI_INS 3
+#define GAME 4
+#define GAME_FN 5
+#define NAV 6
+#define SYM 7
+#define WM 8
+#define WM_GUI 9
+#define CTRL 10
+
+/*
+ * Mouse keys, matched to the Dygma firmware this replaces (Neuron settings:
+ * speed 10, speed delay 2 ms, no acceleration, wheel 1 per 100 ms; build
+ * flags: alternative speed 30, wheel 3, Shift x0.5, alternative Shift x3).
+ * Dygma moves speed/16 px every 2 ms, so 10 -> 312.5 px/s and 30 -> 937.5
+ * px/s. The left hand has the alternative (fast) keys. Around each hand's
+ * arrows: scroll up / down beside the up arrow, scroll left / right under
+ * the left / right arrows. The top-row pinkies are back and forward. The left thumb's
+ * speed key (MK_MOD) replaces Dygma's Shift, without sending Shift. Hosts
+ * that support it (Linux) scroll smoothly.
+ *
+ * Maybe later: a short ramp-up so taps move a few pixels, and scrolling
+ * that speeds up when held.
+ */
+#define FAST_UP (MK_UP | MK_ALT)
+#define FAST_DOWN (MK_DOWN | MK_ALT)
+#define FAST_LEFT (MK_LEFT | MK_ALT)
+#define FAST_RIGHT (MK_RIGHT | MK_ALT)
+#define FAST_SCRL_UP (MK_SCRL_UP | MK_ALT)
+#define FAST_SCRL_DOWN (MK_SCRL_DOWN | MK_ALT)
+#define FAST_SCRL_LEFT (MK_SCRL_LEFT | MK_ALT)
+#define FAST_SCRL_RIGHT (MK_SCRL_RIGHT | MK_ALT)
+
+/ {
+    mk_input_listener: mk_input_listener {
+        compatible = "zmk,input-listener";
+        device = <&mk>;
+    };
+};
+
+/*
+ * A chord, then a mode switch. &mode keeps a held WM or CTRL layer on, so
+ * the next chord still switches mode.
+ */
+#define CHORD_MODE(name, chord, layer)                                                               \
+    ZMK_MACRO(name, wait-ms = <0>; tap-ms = <20>;                                                  \
+              bindings = <&macro_tap &kp chord>, <&macro_tap_time 0>, <&macro_tap &mode layer>;)
+
+/* Hold a layer and a modifier together. */
+#define LAYER_MOD(name, layer, mod)                                                                \
+    ZMK_MACRO(name, wait-ms = <0>; tap-ms = <0>;                                                   \
+              bindings = <&macro_press &mo layer &kp mod>, <&macro_pause_for_release>,             \
+                         <&macro_release &mo layer &kp mod>;)
+
+/ {
+    macros {
+        /*
+         * Switch mode: turn off the mode layers, then turn one on. Unlike
+         * &to, held layers (NAV, SYM, WM, CTRL, GAME_FN) stay on. Locking,
+         * so the mode stays until the next switch.
+         */
+        mode: mode {
+            compatible = "zmk,behavior-macro-one-param";
+            #binding-cells = <1>;
+            wait-ms = <0>;
+            tap-ms = <0>;
+            bindings = <&macro_tap &mode_off GUI_NORM &mode_off TUI_MOUSE &mode_off GUI_INS &mode_off GAME>,
+                       <&macro_param_1to1>, <&macro_tap &mode_on MACRO_PLACEHOLDER>;
+        };
+
+        LAYER_MOD(wm_hold, WM, LGUI)
+        LAYER_MOD(ctrl_hold, CTRL, LCTRL)
+
+        /* Workspaces (Gui+key), each with the mode it opens in. TUI: */
+        CHORD_MODE(ws_y, LG(Y), TUI_NORM)
+        CHORD_MODE(ws_o, LG(O), TUI_NORM)
+        CHORD_MODE(ws_i, LG(I), TUI_NORM)
+        CHORD_MODE(ws_e, LG(E), TUI_NORM)
+        CHORD_MODE(ws_x, LG(X), TUI_NORM)
+        CHORD_MODE(ws_j, LG(J), TUI_NORM)
+
+        /* GUI: */
+        CHORD_MODE(ws_u, LG(U), GUI_NORM)
+        CHORD_MODE(ws_a, LG(A), GUI_NORM)
+        CHORD_MODE(ws_k, LG(K), GUI_NORM)
+
+        /* The launcher, from GUI_NORM only (WM_GUI). */
+        CHORD_MODE(ws_launch, LG(C), GUI_INS)
+
+        /* Tabs: new tab and find go to GUI_INS, close tab back to GUI_NORM. */
+        CHORD_MODE(tab_new, LC(T), GUI_INS)
+        CHORD_MODE(tab_close, LC(W), GUI_NORM)
+        CHORD_MODE(tab_find, LC(F), GUI_INS)
+
+        /* Leaving GUI_INS with Enter (the Esc thumb only switches mode). */
+        CHORD_MODE(ins_ent, RET, GUI_NORM)
+
+        /* Click into GUI_INS. */
+        ZMK_MACRO(click_ins, wait-ms = <0>; tap-ms = <20>;
+                  bindings = <&macro_tap &mode GUI_INS &mkp LCLK>;)
+    };
+
+    behaviors {
+        mode_on: mode_on {
+            compatible = "zmk,behavior-toggle-layer";
+            #binding-cells = <1>;
+            toggle-mode = "on";
+            locking;
+        };
+
+        mode_off: mode_off {
+            compatible = "zmk,behavior-toggle-layer";
+            #binding-cells = <1>;
+            toggle-mode = "off";
+            locking;
+        };
+
+        /* Dygma's mouse keys: constant speed, the speed key read while moving. */
+        mk: mouse_keys {
+            compatible = "dygma,behavior-mouse-keys";
+            #binding-cells = <1>;
+            tick-ms-usb = <2>;
+            speed = <313>;
+            speed-alt = <938>;
+            mod-percent = <50>;
+            mod-percent-alt = <300>;
+            wheel-period-ms = <100>;
+            wheel-steps = <1>;
+            wheel-steps-alt = <3>;
+        };
+
+        /* Modifier on hold, held at once while undecided. */
+        hm: hold_mod {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "hold-preferred";
+            tapping-term-ms = <250>;
+            quick-tap-ms = <200>;
+            hold-while-undecided;
+            bindings = <&kp>, <&kp>;
+        };
+
+        /* Layer on hold. */
+        hl: hold_layer {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "hold-preferred";
+            tapping-term-ms = <250>;
+            quick-tap-ms = <200>;
+            bindings = <&mo>, <&kp>;
+        };
+
+        /* Gui (+ WM) on hold. */
+        h_wm: hold_wm {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "hold-preferred";
+            tapping-term-ms = <250>;
+            quick-tap-ms = <200>;
+            bindings = <&wm_hold>, <&kp>;
+        };
+
+        /* Ctrl (+ CTRL) on hold. */
+        h_ctrl: hold_ctrl {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "hold-preferred";
+            tapping-term-ms = <250>;
+            quick-tap-ms = <200>;
+            bindings = <&ctrl_hold>, <&kp>;
+        };
+
+        /* GUI_INS thumbs: tap leaves GUI_INS (Enter also sends Enter), hold is SYM / Alt. */
+        h_sym_mode: hold_sym_mode {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "hold-preferred";
+            tapping-term-ms = <250>;
+            quick-tap-ms = <200>;
+            bindings = <&mo>, <&mode>;
+        };
+
+        h_alt_ent: hold_alt_enter {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "hold-preferred";
+            tapping-term-ms = <250>;
+            quick-tap-ms = <200>;
+            hold-while-undecided;
+            bindings = <&kp>, <&ins_ent>;
+        };
+    };
+
+    /* WM held in GUI_NORM: the launcher chord, even when a chord switched to GUI_NORM. */
+    conditional_layers {
+        compatible = "zmk,conditional-layers";
+
+        wm_gui {
+            if-layers = <WM GUI_NORM>;
+            then-layer = <WM_GUI>;
+        };
+    };
+
+    keymap {
+        compatible = "zmk,keymap";
+
+        tui_norm {
+            display-name = "TUI normal";
+            bindings = <
+    &none &none       &mode GAME      &none       &none &none           &none &out OUT_USB &out OUT_BLE   &none       &none        &none
+    &none &kp B       &kp Y           &kp O       &kp U &mode TUI_MOUSE &none &kp L        &kp D          &kp W       &kp V        &none
+    &none &kp C       &kp I           &kp E       &kp A &kp Z           &kp Q &kp H        &kp T          &kp S       &kp N        &none
+    &none &kp G       &kp X           &kp J       &kp K &none           &none &kp R        &kp M          &kp F       &kp P        &none
+    &none &h_wm 0 TAB &hm LSHFT SPACE &hl NAV DEL &none &none           &none &none        &hm LCTRL BSPC &hl SYM ESC &hm LALT RET &none
+            >;
+        };
+
+        gui_norm {
+            display-name = "GUI normal";
+            bindings = <
+    &trans &trans        &trans             &trans        &trans              &trans    &trans  &trans           &trans         &trans            &trans     &trans
+    &trans &mkp MB4      &mk FAST_SCRL_UP   &mk FAST_UP   &mk FAST_SCRL_DOWN  &none     &none   &mk MK_SCRL_DOWN &mk MK_UP      &mk MK_SCRL_UP    &mkp MB5   &trans
+    &trans &mode GUI_INS &mk FAST_LEFT      &mk FAST_DOWN &mk FAST_RIGHT      &kp SPACE &kp ESC &mk MK_LEFT      &mk MK_DOWN    &mk MK_RIGHT      &click_ins &trans
+    &trans &none         &mk FAST_SCRL_LEFT &none         &mk FAST_SCRL_RIGHT &none     &none   &mk MK_SCRL_LEFT &mkp MCLK      &mk MK_SCRL_RIGHT &mkp RCLK  &trans
+    &trans &h_wm 0 TAB   &mk MK_MOD         &trans        &trans              &trans    &trans  &trans           &h_ctrl 0 BSPC &mkp LCLK         &trans     &trans
+            >;
+        };
+
+        tui_mouse {
+            display-name = "TUI mouse";
+            bindings = <
+    &trans &trans         &trans             &trans        &trans              &trans &trans &trans           &trans      &trans            &trans         &trans
+    &trans &mkp MB4       &mk FAST_SCRL_UP   &mk FAST_UP   &mk FAST_SCRL_DOWN  &none  &none  &mk MK_SCRL_DOWN &mk MK_UP   &mk MK_SCRL_UP    &mkp MB5       &trans
+    &trans &mode TUI_NORM &mk FAST_LEFT      &mk FAST_DOWN &mk FAST_RIGHT      &trans &trans &mk MK_LEFT      &mk MK_DOWN &mk MK_RIGHT      &mode TUI_NORM &trans
+    &trans &none          &mk FAST_SCRL_LEFT &none         &mk FAST_SCRL_RIGHT &trans &none  &mk MK_SCRL_LEFT &mkp MCLK   &mk MK_SCRL_RIGHT &mkp RCLK      &trans
+    &trans &trans         &mk MK_MOD         &trans        &trans              &trans &trans &trans           &ctrl_hold  &mkp LCLK         &trans         &trans
+            >;
+        };
+
+        gui_ins {
+            display-name = "GUI insert";
+            bindings = <
+    &none &none  &none  &none  &none  &none  &none       &trans &trans         &none                    &none             &none
+    &none &trans &trans &trans &trans &none  &kp LS(RET) &trans &trans         &trans                   &trans            &none
+    &none &trans &trans &trans &trans &trans &trans      &trans &trans         &trans                   &trans            &none
+    &none &trans &trans &trans &trans &none  &none       &trans &trans         &trans                   &trans            &none
+    &none &trans &trans &trans &none  &none  &none       &none  &h_ctrl 0 BSPC &h_sym_mode SYM GUI_NORM &h_alt_ent LALT 0 &none
+            >;
+        };
+
+        game {
+            display-name = "Game";
+            bindings = <
+    &trans    &trans       &trans            &trans        &trans &trans &trans &trans &trans &trans         &trans &trans
+    &trans    &trans       &trans            &trans        &trans &kp F1 &trans &trans &trans &trans         &trans &trans
+    &trans    &trans       &trans            &trans        &trans &kp F2 &trans &trans &trans &trans         &trans &trans
+    &kp LSHFT &hm LSHFT G  &trans            &trans        &trans &kp F3 &trans &trans &trans &trans         &trans &trans
+    &trans    &hm LALT TAB &hl GAME_FN SPACE &hm LCTRL DEL &trans &trans &trans &trans &trans &mode TUI_NORM &trans &trans
+            >;
+        };
+
+        game_fn {
+            display-name = "Game fn";
+            bindings = <
+    &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
+    &trans &kp V  &kp W  &kp D  &kp L  &kp F4 &trans &trans &trans &trans &trans &trans
+    &trans &kp N  &kp S  &kp T  &kp H  &kp F5 &trans &trans &trans &trans &trans &trans
+    &trans &kp P  &kp F  &kp M  &kp R  &kp F6 &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
+            >;
+        };
+
+        nav {
+            display-name = "Nav";
+            bindings = <
+    &none &none          &none          &none         &none           &none &none &none        &none        &none       &none        &bt BT_CLR
+    &none &kp DEL        &kp HOME       &kp UP        &kp END         &none &none &kp N1       &kp N2       &kp N3      &kp BSPC     &none
+    &none &kp TAB        &kp LEFT       &kp DOWN      &kp RIGHT       &none &none &kp N4       &kp N5       &kp N6      &none        &none
+    &none &hm LGUI SPACE &hm LALT PG_UP &hm LCTRL INS &hm LSHFT PG_DN &none &none &hm RSHFT N7 &hm RCTRL N8 &hm RALT N9 &hm RGUI ESC &none
+    &none &trans         &trans         &trans        &none           &none &none &none        &trans       &kp N0      &trans       &none
+            >;
+        };
+
+        sym {
+            display-name = "Symbols";
+            bindings = <
+    &none &none     &none     &none     &none    &none     &none     &none     &none    &none     &none     &none
+    &none &kp PIPE  &kp AMPS  &kp LBRC  &kp RBRC &kp PRCNT &none     &kp LBKT  &kp RBKT &kp GRAVE &kp EXCL  &none
+    &none &kp EQUAL &kp DQT   &kp COLON &kp SEMI &kp DLLR  &kp TILDE &kp COMMA &kp DOT  &kp SQT   &kp QMARK &none
+    &none &kp MINUS &kp PLUS  &kp LT    &kp GT   &kp CARET &kp BSLH  &kp LPAR  &kp RPAR &kp STAR  &kp FSLH  &none
+    &none &kp HASH  &kp UNDER &kp AT    &none    &none     &none     &none     &none    &none     &none     &none
+            >;
+        };
+
+        /* Gui held: the letters, with the workspace chords, in every mode. */
+        wm {
+            display-name = "WM";
+            bindings = <
+    &none &none  &none  &none  &none &none &none &none &none          &none  &none  &none
+    &none &kp B  &ws_y  &ws_o  &ws_u &none &none &kp L &kp D          &kp W  &kp V  &none
+    &none &kp C  &ws_i  &ws_e  &ws_a &kp Z &kp Q &kp H &kp T          &kp S  &kp N  &none
+    &none &kp G  &ws_x  &ws_j  &ws_k &none &none &kp R &kp M          &kp F  &kp P  &none
+    &none &trans &trans &trans &none &none &none &none &hm LCTRL BSPC &trans &trans &none
+            >;
+        };
+
+        /* Gui held in GUI_NORM (a conditional layer): the launcher opens in GUI_INS. */
+        wm_gui {
+            display-name = "WM (GUI)";
+            bindings = <
+    &trans &trans     &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans     &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
+    &trans &ws_launch &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans     &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans     &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
+            >;
+        };
+
+        /* Ctrl held: letters, with the tab chords. */
+        ctrl {
+            display-name = "Ctrl";
+            bindings = <
+    &none &none  &none  &none  &none &none &none &none &none    &none      &none &none
+    &none &kp B  &kp Y  &kp O  &kp U &none &none &kp L &kp D    &tab_close &kp V &none
+    &none &kp C  &kp I  &kp E  &kp A &kp Z &kp Q &kp H &tab_new &kp S      &kp N &none
+    &none &kp G  &kp X  &kp J  &kp K &none &none &kp R &kp M    &tab_find  &kp P &none
+    &none &trans &trans &trans &none &none &none &none &none    &none      &none &none
+            >;
+        };
+    };
+};

@@ -1,0 +1,8 @@
+/*
+ * LEDs as in the Dygma setup: every layer dark (palette entry 12 is black),
+ * except LED 52 in red (entry 1) while GAME (layer 4) is on.
+ */
+&kscan0 {
+    led-layer-colors = [0c];
+    led-overrides = [04 34 01];
+};

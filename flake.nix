@@ -34,6 +34,10 @@
     # the one after the latest release.
     nix-darwin.url = "git+https://github.com/nix-darwin/nix-darwin?ref=nix-darwin-26.11&shallow=1";
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
+
+    # Builds the Dygma Sonsei's ZMK firmware (zmk/).
+    zmk-nix.url = "github:lilyinstarlight/zmk-nix";
+    zmk-nix.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs = {
@@ -105,9 +109,23 @@
       };
     };
 
-    packages.${system} = {
-      # nix build .#installer-iso
-      installer-iso = self.nixosConfigurations.installer.config.system.build.isoImage;
+    packages = let
+      # The Dygma Sonsei's ZMK firmware and flasher (zmk/firmware.nix):
+      # nix build .#sonsei-firmware, or nu zmk/flash.nu to build and flash.
+      sonsei = sys:
+        nixpkgs.legacyPackages.${sys}.callPackage ./zmk/firmware.nix {
+          zmk-nix = inputs.zmk-nix.legacyPackages.${sys};
+        };
+    in {
+      ${system} =
+        {
+          # nix build .#installer-iso
+          installer-iso = self.nixosConfigurations.installer.config.system.build.isoImage;
+        }
+        // sonsei system;
+
+      # The Mac the keyboard is also used with.
+      aarch64-darwin = sonsei "aarch64-darwin";
     };
 
     # Boot the ISO in a VM, install a test host and boot it: nix flake check
