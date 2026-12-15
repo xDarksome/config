@@ -66,9 +66,11 @@ if wezterm.target_triple:find('darwin') then
   config.send_composed_key_when_left_alt_is_pressed = false
   config.send_composed_key_when_right_alt_is_pressed = false
   -- Still no title bar, but a frameless window ('NONE') counts as a dialog
-  -- for AeroSpace, which then leaves it floating. (MACOS_FORCE_SQUARE_CORNERS
-  -- made it render blurry and zoomed in.)
-  config.window_decorations = 'RESIZE'
+  -- for AeroSpace, which then leaves it floating. Square corners, as on niri
+  -- and to fit JankyBorders' square border.
+  config.window_decorations = 'RESIZE|MACOS_FORCE_SQUARE_CORNERS'
+  -- Experiment: with WebGpu, square corners rendered zoomed in and blurry.
+  config.front_end = 'OpenGL'
   -- Without a title bar the window has no close button, which is what
   -- AeroSpace's close presses, so on Win+B Karabiner sends Cmd+Shift+W to
   -- WezTerm instead (pro14.nix). One tab per window: this closes the window.
