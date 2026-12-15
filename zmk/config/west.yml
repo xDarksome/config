@@ -1,0 +1,36 @@
+# ZMK and the Sonsei module. Both are pinned to exact revisions: the Nix
+# build (../firmware.nix) fetches them as one fixed-output derivation, whose
+# hash changes with them. After changing a revision, update zephyrDepsHash.
+manifest:
+  remotes:
+    - name: zmkfirmware
+      url-base: https://github.com/zmkfirmware
+    - name: xdarksome
+      url-base: https://github.com/xDarksome
+  projects:
+    - name: zmk
+      remote: zmkfirmware
+      revision: 4dd95d7840eb3d5a3f59bb29fbf1ab054715ef85
+      # Only the projects an nRF52840 build needs: ZMK's manifest otherwise
+      # imports every Zephyr module (57 projects, about 3 GB).
+      import:
+        file: app/west.yml
+        name-allowlist:
+          - zephyr
+          - cmsis
+          - cmsis_6
+          - hal_nordic
+          - mbedtls
+          - picolibc
+          - tinycrypt
+          - segger
+          - nanopb
+          - zmk-studio-messages
+          - zcbor
+          # ZMK's Kconfig refers to LVGL's options, even without a display.
+          - lvgl
+    - name: zmk-sonsei
+      remote: xdarksome
+      revision: 547a8279ccb3bd5aa60a8902a4f253ec6c66d1af
+  self:
+    path: config

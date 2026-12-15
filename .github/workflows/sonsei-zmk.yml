@@ -1,0 +1,92 @@
+# Builds the Dygma Sonsei's ZMK firmware (zmk/) with Nix when zmk/ changes,
+# on any branch, and replaces that branch's "sonsei-zmk-<branch>" release
+# with it ("/" in the branch name becomes "-"). `nu zmk/flash.nu --ci`
+# flashes the current branch's. A branch's release goes when the branch does.
+name: Sonsei ZMK firmware
+
+on:
+  push:
+    paths:
+      - zmk/**
+      - .github/workflows/sonsei-zmk.yml
+  workflow_dispatch:
+  delete:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event_name != 'delete'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@v31
+
+      # The Nix store between runs: the West dependencies and the toolchain.
+      - uses: nix-community/cache-nix-action@v6
+        with:
+          primary-key: sonsei-zmk-${{ hashFiles('zmk/**', 'flake.lock') }}
+          restore-prefixes-first-match: sonsei-zmk-
+
+      - name: Build
+        run: |
+          nix build -L .#sonsei-firmware -o result
+          nix build -L .#sonsei-firmware-logging -o result-logging
+          deps="$(nix build --no-link --print-out-paths .#sonsei-firmware.westDeps)"
+          mkdir firmware
+          cp result/Wireless_neuron.bin result/keyscanner.bin firmware/
+          cp result-logging/Wireless_neuron.bin firmware/Wireless_neuron-logging.bin
+          cp "$deps/zmk-sonsei/scripts/flash.py" firmware/
+          echo "$GITHUB_SHA" > firmware/commit.txt
+          ls -l firmware
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sonsei-zmk-${{ github.sha }}
+          path: firmware/
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    concurrency: sonsei-zmk-release-${{ github.ref_name }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: sonsei-zmk-${{ github.sha }}
+          path: firmware
+
+      - name: Replace the branch's release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          tag="sonsei-zmk-${BRANCH//\//-}"
+          kind=--prerelease
+          if [ "$BRANCH" = main ]; then kind=--latest; fi
+          gh release delete "$tag" --cleanup-tag --yes || true
+          gh release create "$tag" firmware/* --target "$GITHUB_SHA" $kind \
+            --title "Sonsei ZMK firmware: $BRANCH (${GITHUB_SHA:0:7})" \
+            --notes "ZMK for the Dygma Sonsei, built from zmk/ on $BRANCH at $GITHUB_SHA. Wireless_neuron.bin is sealed for Dygma's bootloader; flash it with nu zmk/flash.nu --ci."
+
+  # Deletes a branch's release when the branch is deleted.
+  cleanup:
+    if: github.event_name == 'delete' && github.event.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Delete the branch's release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.ref }}
+        run: gh release delete "sonsei-zmk-${BRANCH//\//-}" --cleanup-tag --yes || true
