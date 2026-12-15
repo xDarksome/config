@@ -96,6 +96,10 @@
               is_pointing_device = true;
             };
             ignore = false;
+            # Cancel out macOS's natural scrolling for its scroll keys, so
+            # they scroll as on Linux; the trackpad keeps natural scrolling.
+            mouse_flip_vertical_wheel = true;
+            mouse_flip_horizontal_wheel = true;
           }
         ];
         complex_modifications.rules = [
