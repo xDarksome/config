@@ -161,9 +161,11 @@ in {
       ApplePressAndHoldEnabled = false;
       NSAutomaticWindowAnimationsEnabled = false;
     };
-    # Flat mouse acceleration, as on niri.
+    # No mouse acceleration, as on niri. The speed (System Settings, Mouse,
+    # Tracking speed 5) was matched by hand to Linux: the Sonsei's mouse keys
+    # cross the screen in about as long as on the 4K monitor at scale 2.
     CustomUserPreferences.".GlobalPreferences" = {
-      "com.apple.mouse.scaling" = -1.0;
+      "com.apple.mouse.scaling" = 0.875;
       "com.apple.mouse.linear" = true;
     };
     dock.autohide = true;
