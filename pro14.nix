@@ -46,6 +46,11 @@
 
   wezterm = "${pkgs.wezterm}/Applications/WezTerm.app";
 
+  # The active window's border color; pro14-borders.nu hides it when there's
+  # nothing to tell apart.
+  borderColor = "0xfffaa356";
+  updateBorder = "exec-and-forget ${pkgs.nushell}/bin/nu ${./pro14-borders.nu} ${pkgs.aerospace}/bin/aerospace ${pkgs.jankyborders}/bin/borders ${borderColor}";
+
   # Karabiner rules apply to external keyboards only; the built-in one stays
   # standard macOS.
   external = {
@@ -190,6 +195,9 @@ in {
         outer.bottom = 0;
       };
       # Tile WezTerm even if AeroSpace's dialog heuristics say otherwise.
+      # Show or hide the active window's border.
+      on-focus-changed = [updateBorder];
+      exec-on-workspace-change = ["/bin/sh" "-c" (lib.removePrefix "exec-and-forget " updateBorder)];
       on-window-detected = [
         {
           "if".app-id = "com.github.wez.wezterm";
@@ -210,7 +218,7 @@ in {
           "${mod}-n" = "exec-and-forget open -na '${wezterm}'";
           "${mod}-b" = "close";
           "${mod}-f" = "macos-native-fullscreen";
-          "${mod}-m" = "fullscreen";
+          "${mod}-m" = ["fullscreen" updateBorder];
 
           "${mod}-h" = "focus left";
           "${mod}-t" = "focus down";
@@ -235,7 +243,9 @@ in {
     enable = true;
     width = 1.0;
     hidpi = true;
-    active_color = "0xfffaa356";
+    active_color = borderColor;
+    # Square, as on niri.
+    style = "square";
     inactive_color = "0x00000000";
   };
 
