@@ -9,10 +9,12 @@
  *   GUI_INS    typing in GUI apps; its Esc thumb returns to GUI_NORM, its
  *              Enter thumb sends Enter and returns.
  *   GAME       with GAME_FN on a held thumb.
- * Held layers sit above the modes, so they always win: NAV, SYM, GAME_FN,
- * and the WM (Gui) and CTRL layers, which hold their modifier, carry the
- * letters, and add the workspace / tab chords that also switch mode. WM_GUI
- * turns on with WM in GUI_NORM, for the launcher.
+ * Held layers sit above the modes, so they always win: GAME_FN, CTRL, NAV,
+ * SYM, FN (F keys: NAV, then the right Ctrl thumb), WM and WM_GUI. The CTRL
+ * (Ctrl) and WM (Gui) layers hold their modifier, carry the letters, and
+ * add the tab / workspace chords that also switch mode; NAV and SYM sit
+ * above CTRL, so Ctrl works with arrows and symbols. WM_GUI turns on with
+ * WM in GUI_NORM, for the launcher.
  *
  * Dygma's Gui, Ctrl and Alt layers repeated the letters with a modifier;
  * here the thumb holds the modifier and the layer carries the letters and
@@ -21,7 +23,9 @@
  *
  * Outputs: the right half's top row selects USB (index finger) or
  * Bluetooth (middle finger) until the next restart, when the slide switch
- * decides again. Nav's top-right key clears the current Bluetooth pairing.
+ * decides again. Each output keeps its own mode
+ * (CONFIG_SONSEI_ENDPOINT_LAYERS). Nav's top-right key clears the current
+ * Bluetooth pairing.
  *
  * Positions follow the 5x12 matrix row by row; row 4, columns 4-7 are not
  * keys. Timings from the Dygma setup: tapping term 250 ms, quick tap
@@ -46,11 +50,12 @@
 #define GUI_INS 3
 #define GAME 4
 #define GAME_FN 5
-#define NAV 6
-#define SYM 7
-#define WM 8
-#define WM_GUI 9
-#define CTRL 10
+#define CTRL 6
+#define NAV 7
+#define SYM 8
+#define FN 9
+#define WM 10
+#define WM_GUI 11
 
 /*
  * Mouse keys, matched to the Dygma firmware this replaces (Neuron settings:
@@ -145,6 +150,15 @@
     };
 
     behaviors {
+        /* New tab (and GUI_INS); with Shift, reopen a closed tab and stay. */
+        tab_new_or_reopen: tab_new_or_reopen {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&tab_new>, <&kp LC(T)>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+            keep-mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+
         mode_on: mode_on {
             compatible = "zmk,behavior-toggle-layer";
             #binding-cells = <1>;
@@ -314,25 +328,52 @@
             >;
         };
 
+        /*
+         * Ctrl held: letters and TUI_NORM's thumbs in every mode (so Shift is
+         * the left thumb even in the mouse modes), with the tab chords.
+         */
+        ctrl {
+            display-name = "Ctrl";
+            bindings = <
+    &none &none       &none           &none       &none &none &none &none &none              &none       &none        &none
+    &none &kp B       &kp Y           &kp O       &kp U &none &none &kp L &kp D              &tab_close  &kp V        &none
+    &none &kp C       &kp I           &kp E       &kp A &kp Z &kp Q &kp H &tab_new_or_reopen &kp S       &kp N        &none
+    &none &kp G       &kp X           &kp J       &kp K &none &none &kp R &kp M              &tab_find   &kp P        &none
+    &none &h_wm 0 TAB &hm LSHFT SPACE &hl NAV DEL &none &none &none &none &trans             &hl SYM ESC &hm LALT RET &none
+            >;
+        };
+
         nav {
             display-name = "Nav";
             bindings = <
-    &none &none          &none          &none         &none           &none &none &none        &none        &none       &none        &bt BT_CLR
-    &none &kp DEL        &kp HOME       &kp UP        &kp END         &none &none &kp N1       &kp N2       &kp N3      &kp BSPC     &none
-    &none &kp TAB        &kp LEFT       &kp DOWN      &kp RIGHT       &none &none &kp N4       &kp N5       &kp N6      &none        &none
-    &none &hm LGUI SPACE &hm LALT PG_UP &hm LCTRL INS &hm LSHFT PG_DN &none &none &hm RSHFT N7 &hm RCTRL N8 &hm RALT N9 &hm RGUI ESC &none
-    &none &trans         &trans         &trans        &none           &none &none &none        &trans       &kp N0      &trans       &none
+    &none &none          &none          &none         &none           &none &none &none        &none           &none       &none        &bt BT_CLR
+    &none &kp DEL        &kp HOME       &kp UP        &kp END         &none &none &kp N1       &kp N2          &kp N3      &kp BSPC     &none
+    &none &kp TAB        &kp LEFT       &kp DOWN      &kp RIGHT       &none &none &kp N4       &kp N5          &kp N6      &none        &none
+    &none &hm LGUI SPACE &hm LALT PG_UP &hm LCTRL INS &hm LSHFT PG_DN &none &none &hm RSHFT N7 &hm RCTRL N8    &hm RALT N9 &hm RGUI ESC &none
+    &none &trans         &trans         &trans        &none           &none &none &none        &hl FN LC(BSPC) &kp N0      &trans       &none
             >;
         };
 
         sym {
             display-name = "Symbols";
             bindings = <
-    &none &none     &none     &none     &none    &none     &none     &none     &none    &none     &none     &none
-    &none &kp PIPE  &kp AMPS  &kp LBRC  &kp RBRC &kp PRCNT &none     &kp LBKT  &kp RBKT &kp GRAVE &kp EXCL  &none
-    &none &kp EQUAL &kp DQT   &kp COLON &kp SEMI &kp DLLR  &kp TILDE &kp COMMA &kp DOT  &kp SQT   &kp QMARK &none
-    &none &kp MINUS &kp PLUS  &kp LT    &kp GT   &kp CARET &kp BSLH  &kp LPAR  &kp RPAR &kp STAR  &kp FSLH  &none
-    &none &kp HASH  &kp UNDER &kp AT    &none    &none     &none     &none     &none    &none     &none     &none
+    &none &none     &none     &none     &none    &none     &none    &none     &none    &none     &none     &none
+    &none &kp PIPE  &kp AMPS  &kp LBRC  &kp RBRC &kp PRCNT &none    &kp LBKT  &kp RBKT &kp GRAVE &kp EXCL  &none
+    &none &kp EQUAL &kp DQT   &kp COLON &kp SEMI &kp TILDE &kp DLLR &kp COMMA &kp DOT  &kp SQT   &kp QMARK &none
+    &none &kp MINUS &kp PLUS  &kp LT    &kp GT   &kp CARET &kp BSLH &kp LPAR  &kp RPAR &kp STAR  &kp FSLH  &none
+    &none &kp HASH  &kp UNDER &kp AT    &none    &none     &none    &none     &none    &none     &none     &none
+            >;
+        };
+
+        /* F keys: hold NAV, then the right Ctrl thumb (as SYS in the QMK keymap). */
+        fn {
+            display-name = "F keys";
+            bindings = <
+    &none &none    &none    &none     &none     &none &none &none  &none  &none  &none   &none
+    &none &none    &none    &none     &none     &none &none &kp F1 &kp F2 &kp F3 &kp F10 &none
+    &none &none    &none    &none     &none     &none &none &kp F4 &kp F5 &kp F6 &kp F11 &none
+    &none &kp LGUI &kp LALT &kp LCTRL &kp LSHFT &none &none &kp F7 &kp F8 &kp F9 &kp F12 &none
+    &none &none    &none    &trans    &none     &none &none &none  &trans &none  &none   &none
             >;
         };
 
@@ -357,18 +398,6 @@
     &trans &ws_launch &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
     &trans &trans     &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
     &trans &trans     &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
-            >;
-        };
-
-        /* Ctrl held: letters, with the tab chords. */
-        ctrl {
-            display-name = "Ctrl";
-            bindings = <
-    &none &none  &none  &none  &none &none &none &none &none    &none      &none &none
-    &none &kp B  &kp Y  &kp O  &kp U &none &none &kp L &kp D    &tab_close &kp V &none
-    &none &kp C  &kp I  &kp E  &kp A &kp Z &kp Q &kp H &tab_new &kp S      &kp N &none
-    &none &kp G  &kp X  &kp J  &kp K &none &none &kp R &kp M    &tab_find  &kp P &none
-    &none &trans &trans &trans &none &none &none &none &none    &none      &none &none
             >;
         };
     };
