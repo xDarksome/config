@@ -151,6 +151,12 @@
     };
 
     behaviors {
+        /* Restart into Dygma's bootloader, for flashing (flash.py bootloader --key). */
+        dygma_boot: dygma_boot {
+            compatible = "dygma,behavior-bootloader";
+            #binding-cells = <0>;
+        };
+
         /* New tab (and GUI_INS); with Shift, reopen a closed tab and stay. */
         tab_new_or_reopen: tab_new_or_reopen {
             compatible = "zmk,behavior-mod-morph";
@@ -375,15 +381,19 @@
             >;
         };
 
-        /* F keys: hold NAV, then the right Ctrl thumb (as SYS in the QMK keymap). */
+        /*
+         * F keys: hold NAV, then the right Ctrl thumb (as SYS in the QMK
+         * keymap). The left inner home key restarts into the bootloader: the
+         * only way to flash, as the 1200-baud touch is off.
+         */
         fn {
             display-name = "F keys";
             bindings = <
-    &none &none    &none    &none     &none     &none &none &none  &none  &none  &none   &none
-    &none &none    &none    &none     &none     &none &none &kp F1 &kp F2 &kp F3 &kp F10 &none
-    &none &none    &none    &none     &none     &none &none &kp F4 &kp F5 &kp F6 &kp F11 &none
-    &none &kp LGUI &kp LALT &kp LCTRL &kp LSHFT &none &none &kp F7 &kp F8 &kp F9 &kp F12 &none
-    &none &none    &none    &trans    &none     &none &none &none  &trans &none  &none   &none
+    &none &none    &none    &none     &none     &none       &none &none  &none  &none  &none   &none
+    &none &none    &none    &none     &none     &none       &none &kp F1 &kp F2 &kp F3 &kp F10 &none
+    &none &none    &none    &none     &none     &dygma_boot &none &kp F4 &kp F5 &kp F6 &kp F11 &none
+    &none &kp LGUI &kp LALT &kp LCTRL &kp LSHFT &none       &none &kp F7 &kp F8 &kp F9 &kp F12 &none
+    &none &none    &none    &trans    &none     &none       &none &none  &trans &none  &none   &none
             >;
         };
 
