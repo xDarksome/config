@@ -29,8 +29,9 @@
  *
  * Positions follow the 5x12 matrix row by row; row 4, columns 4-7 are not
  * keys. Timings from the Dygma setup: tapping term 250 ms, quick tap
- * 200 ms; modifiers are held while a hold-tap is undecided (the "speculative
- * hold" the Dygma firmware was set up with). All holds are hold-preferred:
+ * 200 ms; only GAME's modifiers are held while a hold-tap is undecided (the
+ * "speculative hold" the Dygma firmware was set up with), so elsewhere a
+ * modifier goes to the host once it is decided. All holds are hold-preferred:
  * another key pressed while the hold-tap is down gets the layer or modifier,
  * whatever the release order, as with the Dygma superkeys.
  *
@@ -187,8 +188,18 @@
             wheel-steps-alt = <3>;
         };
 
-        /* Modifier on hold, held at once while undecided. */
+        /* Modifier on hold. */
         hm: hold_mod {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "hold-preferred";
+            tapping-term-ms = <250>;
+            quick-tap-ms = <200>;
+            bindings = <&kp>, <&kp>;
+        };
+
+        /* GAME's modifiers: held at once while undecided (speculative hold). */
+        hm_game: hold_mod_game {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
             flavor = "hold-preferred";
@@ -244,7 +255,6 @@
             flavor = "hold-preferred";
             tapping-term-ms = <250>;
             quick-tap-ms = <200>;
-            hold-while-undecided;
             bindings = <&kp>, <&ins_ent>;
         };
     };
@@ -309,11 +319,11 @@
         game {
             display-name = "Game";
             bindings = <
-    &trans    &trans       &trans            &trans        &trans &trans &trans &trans &trans &trans         &trans &trans
-    &trans    &trans       &trans            &trans        &trans &kp F1 &trans &trans &trans &trans         &trans &trans
-    &trans    &trans       &trans            &trans        &trans &kp F2 &trans &trans &trans &trans         &trans &trans
-    &kp LSHFT &hm LSHFT G  &trans            &trans        &trans &kp F3 &trans &trans &trans &trans         &trans &trans
-    &trans    &hm LALT TAB &hl GAME_FN SPACE &hm LCTRL DEL &trans &trans &trans &trans &trans &mode TUI_NORM &trans &trans
+    &trans    &trans            &trans            &trans             &trans &trans &trans &trans &trans &trans         &trans &trans
+    &trans    &trans            &trans            &trans             &trans &kp F1 &trans &trans &trans &trans         &trans &trans
+    &trans    &trans            &trans            &trans             &trans &kp F2 &trans &trans &trans &trans         &trans &trans
+    &kp LSHFT &hm_game LSHFT G  &trans            &trans             &trans &kp F3 &trans &trans &trans &trans         &trans &trans
+    &trans    &hm_game LALT TAB &hl GAME_FN SPACE &hm_game LCTRL DEL &trans &trans &trans &trans &trans &mode TUI_NORM &trans &trans
             >;
         };
 
