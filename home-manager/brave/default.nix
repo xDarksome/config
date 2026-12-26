@@ -1,4 +1,4 @@
-# Brave (x16), with Auto Tab Discard built from its GitHub source
+# Brave (pc), with Auto Tab Discard built from its GitHub source
 # (./auto-tab-discard.nix). home-manager writes Brave's "External Extensions"
 # entry for the local .crx; Brave installs it on its next start.
 {pkgs, ...}: let
