@@ -129,16 +129,16 @@
   # Desktop widgets on pc's monitor: the system ones except uptime, user and
   # battery (CPU, RAM, temperature, disk), down the right edge. Anchored to
   # the top right of the area beside the bar, so they follow the screen size;
-  # the default size (180x130) with 16 px between them. Graphs where the
-  # widget has one (disk doesn't), 80 % transparent (the background, where
-  # the widget supports that, else the whole widget).
+  # the default size (180x130) with 16 px between them. Graphs, except for
+  # disk, which has none and uses the circle; 80 % transparent (the
+  # background, where the widget supports that, else the whole widget).
   widgets = lib.imap0 (i: type: {
     wId = "nix-${type}";
     inherit type;
     wType = type;
     wVariant =
       if type == "disk"
-      then "default"
+      then "circle"
       else "graph";
     wOpacity = 0.2;
     anchor = "top right";
