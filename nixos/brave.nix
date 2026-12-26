@@ -1,4 +1,4 @@
-# Brave enterprise policies (x16), read from /etc/brave/policies/managed.
+# Brave enterprise policies (pc), read from /etc/brave/policies/managed.
 #
 # Auto Tab Discard settings: Brave hands them to the extension as its managed
 # storage. The extension (built in

@@ -4,7 +4,7 @@
 # Boots the ISO under UEFI with an empty NVMe disk and no network, checks the
 # live system, then runs install-nixos through its prompts (offline, --no-vpn)
 # and boots the installed disk, unlocking LUKS. It installs the small
-# `installer-test` host instead of x16, which is too big to install under
+# `installer-test` host instead of pc, which is too big to install under
 # emulation; the Mullvad login flow needs a real account, so try that with
 # `make-nixos-installer vm` (home-manager/nushell/command).
 {

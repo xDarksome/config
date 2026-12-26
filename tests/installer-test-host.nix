@@ -1,6 +1,6 @@
 # Small host for the installer's end-to-end VM test (tests/installer.nix):
 # the real disk layout (nixos/disko.nix) and bootloader setup, without the
-# x16 closure, which is too big to install under emulation in a test.
+# pc closure, which is too big to install under emulation in a test.
 {
   lib,
   modulesPath,
