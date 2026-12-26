@@ -13,32 +13,78 @@
   pkgs,
   ...
 }: let
+  # Only what differs from the shell's defaults (its docs/configure and the
+  # code's fallbacks), so its own defaults keep applying to the rest.
   settings = {
-    # Updates come from the flake input; the shell can't update itself in the
-    # Nix store.
-    general.autoUpdate = false;
-
-    # Workspaces 1-9, as niri's named workspaces.
-    bar.workspaceCount = 9;
-
-    # Like COSMIC: the screen goes off after 15 minutes; no dimming, locking or
-    # suspending when idle. Lock before the system sleeps.
-    idle = {
-      enabled = true;
-      lockOnSleep = true;
-      actions = {
-        dim.enabled = false;
-        dpms = {
-          enabled = true;
-          timeout = 15 * 60;
-        };
-        lock.enabled = false;
-        suspend.enabled = false;
-      };
+    general = {
+      # Updates come from the flake input; the shell can't update itself in
+      # the Nix store.
+      autoUpdate = false;
+      weatherInterval = 30;
+      sfxVolume = 5;
     };
 
-    # WezTerm instead of kitty in the dock, next to Ski, the shell's file
-    # manager.
+    theme = {
+      activePreset = "GitHub Dark";
+      # The preset's palette, without wallpaper-based (Matugen) colors.
+      matugen = false;
+      colors = {
+        base = "#0d1117";
+        blue = "#58a6ff";
+        crust = "#010409";
+        green = "#3fb950";
+        mantle = "#010409";
+        maroon = "#f85149";
+        mauve = "#bc8cff";
+        overlay0 = "#484f58";
+        overlay1 = "#6e7681";
+        overlay2 = "#8b949e";
+        peach = "#f0883e";
+        pink = "#d2a8ff";
+        red = "#f85149";
+        sapphire = "#388bfd";
+        subtext0 = "#8b949e";
+        subtext1 = "#b1bac4";
+        surface0 = "#161b22";
+        surface1 = "#21262d";
+        surface2 = "#30363d";
+        teal = "#39c5cf";
+        text = "#c9d1d9";
+        yellow = "#d29922";
+      };
+      elementOpacity = 80;
+    };
+
+    bar = {
+      position = "left";
+      style = "fill";
+      height = 48;
+      # Workspaces 1-9, as niri's named workspaces.
+      workspaceCount = 9;
+      modules = {
+        left = ["left" "dock"];
+        center = ["workspaces"];
+        right = [
+          "sysmon"
+          "tray"
+          ["kb" "wifi" "bt" "mic" "vol" "timedate" "bat"]
+        ];
+      };
+      groupColors.g_kb = "#e0e0e0";
+      menuItems = ["settings" "launcher" "clipboard"];
+      sysmonStats = ["cpu" "ram" "disk" "temp"];
+      # The bar's dock module: Ski, the shell's file manager.
+      dockApps = [
+        {
+          name = "Files";
+          comment = "Access and organize files";
+          desktop_id = "ski.desktop";
+          icon = "ski";
+        }
+      ];
+    };
+
+    # WezTerm instead of kitty in the dock, next to Ski.
     dock.apps = [
       {
         name = "WezTerm";
@@ -53,6 +99,25 @@
         icon = "ski";
       }
     ];
+
+    # One of the shell's bundled sounds (the default is none).
+    notifications.soundFile = "${config.programs.serpantinum.package}/share/serpantinum/assets/sounds/notifications/Botanica.wav";
+
+    # Like COSMIC: the screen goes off after 15 minutes; no dimming, locking or
+    # suspending when idle. (The shell locks before the system sleeps by
+    # default.)
+    idle = {
+      enabled = true;
+      actions = {
+        dim = {
+          enabled = false;
+          timeout = 150;
+        };
+        dpms.timeout = 15 * 60;
+        lock.enabled = false;
+        suspend.enabled = false;
+      };
+    };
   };
 in {
   programs.serpantinum = {
