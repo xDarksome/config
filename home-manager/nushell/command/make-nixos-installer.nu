@@ -124,7 +124,7 @@ export def usb [
 #
 # QEMU and the UEFI firmware are fetched when it runs, from the nixpkgs the
 # config pins. The disk is NVMe, so it shows up as /dev/nvme0n1 like on the
-# laptop, and the x16 initrd (which has no virtio drivers) can find it.
+# PC, and the pc initrd (which has no virtio drivers) can find it.
 # SSH into the live ISO: ssh -p 2222 root@localhost (your key).
 # State lives in $env.INSTALLER_VM_DIR (default: .installer-vm in the config
 # checkout).
@@ -149,7 +149,7 @@ export def vm [
   mkdir $dir
   let disk = $"($dir)/disk.qcow2"
   let vars = $"($dir)/OVMF_VARS.fd"
-  # x16's closure is large; the image is sparse, so this costs only what's used.
+  # pc's closure is large; the image is sparse, so this costs only what's used.
   if not ($disk | path exists) { ^$"($qemu)/bin/qemu-img" create -q -f qcow2 $disk 64G }
   # Writable EFI variables: the installed system registers its boot entry.
   if not ($vars | path exists) { ^install -m 644 $"($ovmf)/FV/OVMF_VARS.fd" $vars }

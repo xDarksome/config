@@ -1,4 +1,4 @@
-# Desktop setup shared by x16 and pc: audio, virtualisation, the user, and the
+# Desktop setup for pc: audio, virtualisation, the user, and the
 # common services and apps (the desktops themselves are per host). Hardware and host-specific services
 # live in the host files.
 {
@@ -117,7 +117,7 @@
 
   fonts.packages = with pkgs; [
     fira-code
-    # Fira Sans and Fira Mono (WezTerm's font); COSMIC also installs it on x16.
+    # Fira Sans and Fira Mono (WezTerm's font).
     fira
   ];
 

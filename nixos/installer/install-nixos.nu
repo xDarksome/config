@@ -129,7 +129,7 @@ def setup-mullvad [] {
 }
 
 export def main [
-  host?: string # a host bundled on the ISO, e.g. x16-disko
+  host?: string # a host bundled on the ISO, e.g. pc-disko
   disk?: string # the whole disk to ERASE and install onto, e.g. /dev/nvme0n1
   --no-vpn # install without a Mullvad connection (network access uses the real IP)
 ] {

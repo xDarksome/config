@@ -1,4 +1,4 @@
-# Home config shared by the desktop hosts (pc and x16; nixos/desktop.nix).
+# Home config of the desktop host (pc; nixos/desktop.nix).
 {
   pkgs,
   ...
