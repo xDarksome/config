@@ -96,9 +96,10 @@ debug {
     render-drm-device "/dev/dri/dgpu-render"
 }
 
-// Every output at its highest refresh rate, with VRR always on (niri picks
-// the monitor's preferred mode on its own, which is often 60 Hz). Output settings take a connector name, so ./startup.nu looks
-// them up instead of naming them here.
+// Every output at its highest refresh rate, at scale 2 (as in COSMIC), with
+// VRR always on (niri picks the monitor's preferred mode on its own, which is
+// often 60 Hz, and guesses a scale). Output settings take a connector name, so
+// ./startup.nu looks them up instead of naming them here.
 spawn-sh-at-startup "nu ~/nixos-config/home-manager/niri/startup.nu"
 
 
