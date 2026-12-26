@@ -52,13 +52,12 @@
         text = "#c9d1d9";
         yellow = "#d29922";
       };
-      elementOpacity = 80;
     };
 
     bar = {
       position = "left";
       style = "fill";
-      height = 48;
+      distinctPills = true;
       # Workspaces 1-9, as niri's named workspaces.
       workspaceCount = 9;
       modules = {
@@ -99,6 +98,13 @@
         icon = "ski";
       }
     ];
+
+    # Lock out after too many failed unlock attempts.
+    lockscreen.attemptLimitEnabled = true;
+
+    # pc's monitor at scale 2, as niri sets it (home-manager/niri/config.kdl);
+    # the shell's display settings would otherwise show and apply 1.
+    display.monitors.DP-1.scale = 2;
 
     # One of the shell's bundled sounds (the default is none).
     notifications.soundFile = "${config.programs.serpantinum.package}/share/serpantinum/assets/sounds/notifications/Botanica.wav";
