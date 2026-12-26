@@ -29,6 +29,12 @@
     serpantinum-ski.url = "git+https://github.com/ilyamiro/Ski?rev=13cf910797e87808fd418999db91c0a1dbae99b0&shallow=1";
     serpantinum-ski.flake = false;
 
+    # nix-darwin, for the work MacBook (pro14.nix). Its branch must match the
+    # nixpkgs release (lib.version): nix-darwin-YY.MM for YY.MM, master for
+    # the one after the latest release.
+    nix-darwin.url = "git+https://github.com/nix-darwin/nix-darwin?ref=nix-darwin-26.11&shallow=1";
+    nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
+
     # Builds the Dygma Sonsei's ZMK firmware (zmk/).
     zmk-nix.url = "github:lilyinstarlight/zmk-nix";
     zmk-nix.inputs.nixpkgs.follows = "nixpkgs";
@@ -142,6 +148,15 @@
       };
     };
     
+    # Work MacBook Pro 14: darwin-rebuild switch --flake ~/config#pro14
+    darwinConfigurations.pro14 = inputs.nix-darwin.lib.darwinSystem {
+      specialArgs = {inherit inputs username;};
+      modules = [
+        home-manager.darwinModules.home-manager
+        ./pro14.nix
+      ];
+    };
+
     formatter.x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.alejandra;
 
     devShells.x86_64-linux.default = pkgs.mkShell {

@@ -107,6 +107,28 @@
         "type": "github"
       }
     },
+    "nix-darwin": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796951616,
+        "narHash": "sha256-ZhNMA0s3tq73tuDASYMTegvYR+zJB1pEtjI2YOn+t1Y=",
+        "ref": "nix-darwin-26.11",
+        "rev": "90450f8d2603387ac9b59e1c967ff6074d42a087",
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/nix-darwin/nix-darwin"
+      },
+      "original": {
+        "ref": "nix-darwin-26.11",
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/nix-darwin/nix-darwin"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1786313170,
@@ -174,6 +196,7 @@
         "disko": "disko",
         "home-manager": "home-manager",
         "nix-bitcoin": "nix-bitcoin",
+        "nix-darwin": "nix-darwin",
         "nixpkgs": "nixpkgs_2",
         "serpantinum": "serpantinum",
         "serpantinum-ski": "serpantinum-ski",
