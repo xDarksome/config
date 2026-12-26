@@ -125,6 +125,19 @@
       };
     };
   };
+
+  # Desktop widgets on pc's monitor: the system ones except uptime, user and
+  # battery (CPU, RAM, temperature, disk), down the right edge. Anchored to
+  # the top right of the area beside the bar, so they follow the screen size;
+  # the default size (180x130) with 16 px between them.
+  widgets = lib.imap0 (i: type: {
+    wId = "nix-${type}";
+    inherit type;
+    wType = type;
+    anchor = "top right";
+    offsetX = 24;
+    offsetY = 24 + i * (130 + 16);
+  }) ["cpu" "ram" "temp" "disk"];
 in {
   programs.serpantinum = {
     enable = true;
@@ -140,5 +153,10 @@ in {
         # Set in nixos/pc.nix: the wallpapers/ folder of the config checkout.
         inherit (config.programs.serpantinum.settings) wallpaperDir;
       })}
+  '';
+
+  home.activation.serpantinumWidgets = lib.hm.dag.entryAfter ["writeBoundary"] ''
+    run ${pkgs.nushell}/bin/nu ${./widgets.nu} DP-1 \
+      ${(pkgs.formats.json {}).generate "serpantinum-widgets.json" widgets}
   '';
 }
