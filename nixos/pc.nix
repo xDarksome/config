@@ -1,5 +1,7 @@
 # Desktop PC: AMD Ryzen 9 9950X3D, Radeon RX 9070 XT. Shared desktop setup is
-# in ./desktop.nix. Disk layout: ./disko.nix (installed from the installer ISO).
+# in ./desktop.nix. Runs the disk that came from the x16 laptop
+# (./legacy-fs.nix, `nixosConfigurations.pc`); fresh installs use ./disko.nix
+# (`pc-disko`). The disk layout module also sets system.stateVersion.
 # Session: niri with the Serpantinum shell, started from tuigreet.
 {
   config,
@@ -12,6 +14,17 @@
   imports = [
     ./desktop.nix
     inputs.serpantinum.nixosModules.default
+
+    ./bitcoin/mod.nix
+    ./monero/mod.nix
+
+    ./glance
+    ./syncthing/mod.nix
+
+    ./qbittorrent
+
+    # Auto Tab Discard settings for Brave.
+    ./brave.nix
   ];
 
   hardware = {
@@ -59,7 +72,7 @@
 
   # Desktop plumbing that COSMIC and Plasma used to switch on: drives and
   # network shares (file managers), power status and power modes, and firmware
-  # updates. (x16 gets its own through COSMIC, with system76-power for power.)
+  # updates.
   services = {
     gvfs.enable = true;
     udisks2.enable = true;
@@ -73,6 +86,8 @@
       ../home-manager/niri
       inputs.serpantinum.homeManagerModules.default
       ../home-manager/serpantinum
+      # Brave with Auto Tab Discard.
+      ../home-manager/brave
     ];
     # The wallpaper picker shows the config repo's wallpapers/ (Git LFS, see
     # .gitattributes), straight from the checkout, so images added there show
@@ -112,7 +127,35 @@
     # Proton/DXVK) take the RX 9070 XT as the default GPU by vendor:device ID.
     DRI_PRIME = "1002:7550";
   };
-  # Required; keep it at the release the machine was first installed with.
-  # (home-manager's state version comes from home-manager/core.nix.)
-  system.stateVersion = "26.11";
+  # Music from the syncthing folder.
+  services.navidrome = {
+    enable = true;
+    settings = {
+      MusicFolder = "/home/${username}/sync/music";
+    };
+  };
+  systemd.services.navidrome.serviceConfig.ProtectHome = lib.mkForce false;
+
+  services.memos.enable = true;
+
+  services.tor.relay.onionServices.test = {
+    path = "/var/lib/tor/test-service/";
+    map = [3000];
+  };
+
+  environment.systemPackages = with pkgs; [
+    tor-browser
+
+    mullvad-browser
+
+    electrum
+
+    qmk
+
+    restic
+    rclone
+  ];
+
+  # system.stateVersion comes from the disk layout module (see the top);
+  # home-manager's state version from home-manager/core.nix.
 }

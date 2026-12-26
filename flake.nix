@@ -60,34 +60,26 @@
     extraSpecialArgs = specialArgs;
   in {
     nixosConfigurations = {
-      # The existing install, with its original partitions.
-      x16 = nixpkgs.lib.nixosSystem {
-        inherit system specialArgs;
-        modules = [
-          ./nixos/x16.nix
-          ./nixos/x16-legacy-fs.nix
-        ];
-      };
-
-      # x16 on a disk partitioned by disko. Install this one from the installer
-      # ISO with `install-nixos`.
-      x16-disko = nixpkgs.lib.nixosSystem {
-        inherit system specialArgs;
-        modules = [
-          ./nixos/x16.nix
-          inputs.disko.nixosModules.disko
-          ./nixos/disko.nix
-        ];
-      };
-
-      # Desktop PC (Ryzen 9 9950X3D, RX 9070 XT), on a disk partitioned by
-      # disko. Install it from the installer ISO with `install-nixos`.
+      # Desktop PC (Ryzen 9 9950X3D, RX 9070 XT), on the disk that came from
+      # the x16 laptop, with its original partitions (nixos/legacy-fs.nix).
       pc = nixpkgs.lib.nixosSystem {
+        inherit system specialArgs;
+        modules = [
+          ./nixos/pc.nix
+          ./nixos/legacy-fs.nix
+        ];
+      };
+
+      # pc on a disk partitioned by disko. Install this one from the installer
+      # ISO with `install-nixos`.
+      pc-disko = nixpkgs.lib.nixosSystem {
         inherit system specialArgs;
         modules = [
           ./nixos/pc.nix
           inputs.disko.nixosModules.disko
           ./nixos/disko.nix
+          # The release a fresh install starts at; keep it once installed.
+          {system.stateVersion = "26.11";}
         ];
       };
 
@@ -142,12 +134,12 @@
         modules = [./home-manager/core.nix];
       };
 
-      x16 = home-manager.lib.homeManagerConfiguration {
+      desktop = home-manager.lib.homeManagerConfiguration {
         inherit pkgs extraSpecialArgs;
         modules = [./home-manager/desktop.nix];
       };
     };
-    
+
     # Work MacBook Pro 14: darwin-rebuild switch --flake ~/config#pro14
     darwinConfigurations.pro14 = inputs.nix-darwin.lib.darwinSystem {
       specialArgs = {inherit inputs username;};

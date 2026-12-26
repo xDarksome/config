@@ -7,8 +7,7 @@ end
 
 config.window_close_confirmation = 'NeverPrompt'
 
--- Look matched to cosmic-term's settings
--- (nixos/cosmic/config/com.system76.CosmicTerm/v1).
+-- Look matched to cosmic-term's settings (from the COSMIC setup x16 used).
 
 -- cosmic-term's own "Github Dark" (color_schemes_dark), not WezTerm's built-in
 -- scheme of the same name, which differs.
