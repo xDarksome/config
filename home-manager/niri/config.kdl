@@ -95,16 +95,19 @@ debug {
     render-drm-device "/dev/dri/dgpu-render"
 }
 
-// pc's monitor (on the motherboard's USB-C port) at scale 2, as in COSMIC;
-// niri otherwise guesses one from the monitor's size and resolution.
+// pc's monitor (4K, on the motherboard's USB-C port): its highest refresh
+// rate (a mode without one picks it; the preferred mode is 60 Hz), VRR always
+// on, and scale 2, as in COSMIC (niri otherwise guesses one). In the config,
+// not only in ./startup.nu: niri resets changes made with `niri msg output`
+// to the config whenever it reloads it, e.g. when the border colors change.
 output "DP-1" {
+    mode "3840x2160"
+    variable-refresh-rate
     scale 2.0
 }
 
-// Every output at its highest refresh rate, with VRR always on (niri picks
-// the monitor's preferred mode on its own, which is often 60 Hz). Output
-// settings take a connector name, so ./startup.nu looks them up instead of
-// naming them here.
+// Any other output: its highest refresh rate and VRR, set by ./startup.nu,
+// which looks the outputs up by connector name.
 spawn-sh-at-startup "nu ~/nixos-config/home-manager/niri/startup.nu"
 
 
