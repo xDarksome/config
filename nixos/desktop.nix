@@ -1,4 +1,4 @@
-# Desktop setup for pc: audio, virtualisation, the user, and the
+# Desktop setup for pc: audio, Docker, the user, and the
 # common services and apps (the desktops themselves are per host). Hardware and host-specific services
 # live in the host files.
 {
@@ -50,7 +50,6 @@
     useDHCP = lib.mkDefault true;
 
     firewall.enable = true;
-    firewall.trustedInterfaces = [ "virbr0" ];
 
     nftables.enable = true;
   };
@@ -98,15 +97,7 @@
     isNormalUser = true;
     extraGroups = ["docker"];
   };
-  users.groups.libvirtd.members = [username];
-
-  virtualisation = {
-    docker.enable = true;
-    libvirtd.enable = true;
-    spiceUSBRedirection.enable = true;
-  };
-
-  programs.virt-manager.enable = true;
+  virtualisation.docker.enable = true;
 
   environment.systemPackages = with pkgs; [
     firefox
