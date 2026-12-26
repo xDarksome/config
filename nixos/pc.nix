@@ -45,6 +45,13 @@
   # game runs, GameMode switches the CPU to its performance governor, raises
   # the game's priority, and pins it to the CCD with the 3D V-Cache (found from
   # the L3 sizes; pin_cores is on by default).
+  # gamescope, Valve's game compositor, per game from its Steam launch options
+  # (`gamescope ... -- %command%`). With niri at scale 2, X11 games go through
+  # xwayland-satellite, which hands their cursor over at the wrong scale (twice
+  # the size, blurry); gamescope gives the game a full-resolution surface,
+  # draws the cursor itself and does adaptive sync (--adaptive-sync).
+  programs.gamescope.enable = true;
+
   programs.gamemode = {
     enable = true;
     settings.general.renice = 10;
