@@ -119,6 +119,9 @@ binds {
     Mod+N { spawn "wezterm"; }
     // Serpantinum's launcher.
     Mod+C { spawn "serpantinum" "msg" "toggle" "launcher"; }
+    // Serpantinum's system panel, beside the bar: power profiles,
+    // notifications, quick settings.
+    Mod+V { spawn "serpantinum" "msg" "toggle" "syspanel"; }
     // Serpantinum's lock screen.
     Mod+L { spawn "serpantinum" "lock"; }
     // Pick a region; it's copied to the clipboard and saved to
