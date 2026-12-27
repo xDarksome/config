@@ -35,7 +35,16 @@
   };
 
   boot.initrd.availableKernelModules = ["nvme" "xhci_pci" "ahci" "usbhid" "usb_storage" "sd_mod"];
-  boot.kernelModules = ["kvm-amd"];
+  # Fan control. The board's fan controller is a Nuvoton chip (nct6775
+  # driver), which the firmware also claims (ACPI). The driver reaches it
+  # through ASUS's firmware interface only on boards in its list, and the
+  # ROG STRIX B850-I isn't there, so it gets the chip directly:
+  # acpi_enforce_resources=lax lets it load despite the firmware's claim.
+  # CoolerControl then sets the fan curves (Modes), and switches Mode with the
+  # power profile (power-mode day/night; the mapping is set in its UI).
+  boot.kernelParams = ["acpi_enforce_resources=lax"];
+  boot.kernelModules = ["kvm-amd" "nct6775"];
+  programs.coolercontrol.enable = true;
 
   networking.hostName = "pc";
 
