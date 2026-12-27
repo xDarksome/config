@@ -100,6 +100,16 @@
   };
 
   home-manager.users.${username} = {
+    # Steam outside the VPN: its own launcher entry, with every Exec line
+    # (the app, its actions and steam:// links) run through mullvad-exclude.
+    # Games started from it are excluded too. In ~/.local/share/applications,
+    # this steam.desktop takes precedence over the system one.
+    xdg.dataFile."applications/steam.desktop".source = pkgs.runCommand "steam-mullvad-exclude.desktop" {} ''
+      sed 's|^Exec=steam |Exec=/run/wrappers/bin/mullvad-exclude steam |' \
+        ${pkgs.steam-unwrapped}/share/applications/steam.desktop > $out
+      grep -q '^Exec=/run/wrappers/bin/mullvad-exclude steam ' $out
+    '';
+
     imports = [
       ../home-manager/niri
       inputs.serpantinum.homeManagerModules.default
