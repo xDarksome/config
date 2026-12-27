@@ -63,6 +63,11 @@
   # draws the cursor itself and does adaptive sync (--adaptive-sync).
   programs.gamescope.enable = true;
 
+  # No X11 bell through PipeWire: its x11-bell module crashes PipeWire (and
+  # with it all audio) when the X server goes away, e.g. when
+  # xwayland-satellite exits.
+  services.pipewire.extraConfig.pipewire."90-no-x11-bell"."context.properties"."module.x11.bell" = false;
+
   programs.gamemode = {
     enable = true;
     settings.general.renice = 10;
