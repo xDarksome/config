@@ -25,6 +25,9 @@
 
     # Auto Tab Discard settings for Brave.
     ./brave.nix
+
+    # Fan Modes, switched with the power profile.
+    ./coolercontrol
   ];
 
   hardware = {
@@ -40,11 +43,10 @@
   # through ASUS's firmware interface only on boards in its list, and the
   # ROG STRIX B850-I isn't there, so it gets the chip directly:
   # acpi_enforce_resources=lax lets it load despite the firmware's claim.
-  # CoolerControl then sets the fan curves (Modes), and switches Mode with the
-  # power profile (power-mode day/night; the mapping is set in its UI).
+  # CoolerControl then sets the fans, switching Mode with the power profile
+  # (./coolercontrol).
   boot.kernelParams = ["acpi_enforce_resources=lax"];
   boot.kernelModules = ["kvm-amd" "nct6775"];
-  programs.coolercontrol.enable = true;
 
   networking.hostName = "pc";
 
