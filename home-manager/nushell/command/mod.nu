@@ -25,3 +25,5 @@ export use save-quote.nu
 export use save-article.nu
 
 export use rehydrate-view.nu 
+
+export use power-mode.nu
