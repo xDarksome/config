@@ -140,7 +140,12 @@
       if type == "disk"
       then "circle"
       else "graph";
-    wOpacity = 0.2;
+    # The circle style takes the value the other way round: 0.8 looks like
+    # the graphs' 0.2.
+    wOpacity =
+      if type == "disk"
+      then 0.8
+      else 0.2;
     anchor = "top right";
     offsetX = 24;
     offsetY = 24 + i * (130 + 16);
