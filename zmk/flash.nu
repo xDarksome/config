@@ -11,9 +11,11 @@
 # CI publishes each branch's latest build as the "sonsei-zmk-<branch>" release
 # ("/" in the branch name becomes "-").
 #
-# From ZMK, the keyboard restarts into Dygma's bootloader by a 1200-baud
-# touch. From Dygma's firmware (--from-dygma), it asks for a press of the
-# top-left key and erases Dygma's settings on the way.
+# From ZMK, the keyboard restarts into Dygma's bootloader when you press its
+# bootloader key (hold Nav, then the right Ctrl thumb, then the left inner
+# home key): the keymap has no 1200-baud touch. From Dygma's firmware
+# (--from-dygma), it asks for a press of the top-left key and erases Dygma's
+# settings on the way.
 def main [
   --ci              # flash CI's build instead of building locally
   --branch: string  # with --ci: the branch whose build to flash (default: the current one)
@@ -30,7 +32,7 @@ def main [
   if $from_dygma {
     ^$exe ...$args bootloader --yes
   } else {
-    ^$exe ...$args bootloader
+    ^$exe ...$args bootloader --key
   }
   ^$exe ...$args flash $flash.image
 }
