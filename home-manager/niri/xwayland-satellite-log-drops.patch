@@ -1,0 +1,62 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index 3ce3053..1d4c744 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -32,7 +32,7 @@ crate-type = ["lib"]
+ 
+ [dependencies]
+ bitflags = "2.5.0"
+-rustix = { workspace = true, features = ["event"] }
++rustix = { workspace = true, features = ["event", "net"] }
+ wayland-client.workspace = true
+ wayland-protocols = { workspace = true, features = ["client", "server", "staging", "unstable"] }
+ wayland-server.workspace = true
+diff --git a/src/server/mod.rs b/src/server/mod.rs
+index a436331..53dfae6 100644
+--- a/src/server/mod.rs
++++ b/src/server/mod.rs
+@@ -15,6 +15,7 @@ use clientside::MyWorld;
+ use decoration::{DecorationsData, DecorationsDataSatellite};
+ use hecs::Entity;
+ use log::{debug, error, warn};
++use wayland_server::backend::{ClientData, ClientId, DisconnectReason};
+ use rustix::event::{PollFd, PollFlags, poll};
+ use rustix::fs::Timespec;
+ use smithay_client_toolkit::activation::ActivationState;
+@@ -563,7 +564,18 @@ impl<S: X11Selection> ServerState<NoConnection<S>> {
+             .with_list(|globals| handle_new_globals::<S>(&mut globals_map, &dh, globals));
+ 
+         let world = MyWorld::new(global_list);
+-        let client = dh.insert_client(client, std::sync::Arc::new(())).unwrap();
++        // Room for events while Xwayland isn't reading its Wayland connection
++        // (e.g. blocked for seconds behind a stalled game's frames). When the
++        // socket and wayland-backend's 4 KiB buffer are full, wayland-backend
++        // drops Xwayland. The kernel caps this at net.core.wmem_max.
++        if let Err(e) = rustix::net::sockopt::set_socket_send_buffer_size(&client, XWAYLAND_SEND_BUFFER) {
++            warn!("Could not enlarge Xwayland's Wayland socket send buffer: {e:?}");
++        }
++        match rustix::net::sockopt::socket_send_buffer_size(&client) {
++            Ok(size) => log::info!("Xwayland's Wayland socket send buffer: {size} bytes"),
++            Err(e) => warn!("Could not read Xwayland's Wayland socket send buffer size: {e:?}"),
++        }
++        let client = dh.insert_client(client, std::sync::Arc::new(XwaylandClient)).unwrap();
+ 
+         let inner = InnerServerState {
+             windows: HashMap::new(),
+@@ -1664,3 +1676,16 @@ pub struct PendingSurfaceState {
+     pub width: i32,
+     pub height: i32,
+ }
++
++/// Requested send buffer for Xwayland's Wayland socket (see where it's set).
++const XWAYLAND_SEND_BUFFER: usize = 8 * 1024 * 1024;
++
++/// Client data for Xwayland's connection: logs why wayland-backend dropped it,
++/// which the unit client data used before discarded.
++struct XwaylandClient;
++
++impl ClientData for XwaylandClient {
++    fn disconnected(&self, _client_id: ClientId, reason: DisconnectReason) {
++        error!("Xwayland's Wayland connection was dropped: {reason:?}");
++    }
++}

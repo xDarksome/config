@@ -46,6 +46,10 @@
   # CoolerControl then sets the fans, switching Mode with the power profile
   # (./coolercontrol).
   boot.kernelParams = ["acpi_enforce_resources=lax"];
+
+  # Let xwayland-satellite's Xwayland socket get the 8 MiB send buffer it asks
+  # for (home-manager/niri); the default cap is about 208 KiB.
+  boot.kernel.sysctl."net.core.wmem_max" = 8 * 1024 * 1024;
   boot.kernelModules = ["kvm-amd" "nct6775"];
 
   networking.hostName = "pc";

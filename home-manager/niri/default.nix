@@ -18,6 +18,27 @@
     };
     Install.WantedBy = ["niri.service"];
   };
+
+  # xwayland-satellite, patched to find out why it drops Xwayland's Wayland
+  # connection (Xwayland logs "Connection reset by peer", then satellite
+  # panics and every X11 app, e.g. Dota 2, loses its display):
+  # - ./xwayland-satellite-log-drops.patch logs the reason wayland-backend
+  #   gives when it drops Xwayland (satellite discarded it), and asks for an
+  #   8 MiB send buffer on Xwayland's socket (logging what it got), so a few
+  #   seconds of Xwayland not reading don't fill it;
+  # - ./wayland-backend-drop-reason.patch, for the vendored wayland-backend:
+  #   when sending an event fails it drops the client with a reason naming the
+  #   event and the error, instead of a bare ConnectionClosed.
+  # Look for "Xwayland's Wayland" in the journal (journalctl --user -b).
+  xwayland-satellite = pkgs.xwayland-satellite.overrideAttrs (old: {
+    patches = (old.patches or []) ++ [./xwayland-satellite-log-drops.patch];
+    postPatch =
+      (old.postPatch or "")
+      + ''
+        patch -p1 -d "$cargoDepsCopy/source-registry-0/wayland-backend-0.3.11" \
+          < ${./wayland-backend-drop-reason.patch}
+      '';
+  });
 in {
   xdg.configFile."niri".source = config.lib.file.mkOutOfStoreSymlink "/home/${username}/nixos-config/home-manager/niri";
 
