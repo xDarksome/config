@@ -22,6 +22,11 @@
       autoUpdate = false;
       weatherInterval = 30;
       sfxVolume = 5;
+      # Off: its 3 px hover strips sit on the overlay layer along every screen
+      # edge, above fullscreen games. Moving the mouse to an edge (Dota 2's
+      # edge panning) slid the panel out, which took keyboard focus from the
+      # game and stalled it until it was clicked again.
+      quickactions = false;
     };
 
     theme = {
