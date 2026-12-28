@@ -25,6 +25,9 @@
 
     # Auto Tab Discard settings for Brave.
     ./brave.nix
+
+    # Fan Modes, switched with the power profile.
+    ./coolercontrol
   ];
 
   hardware = {
@@ -35,7 +38,15 @@
   };
 
   boot.initrd.availableKernelModules = ["nvme" "xhci_pci" "ahci" "usbhid" "usb_storage" "sd_mod"];
-  boot.kernelModules = ["kvm-amd"];
+  # Fan control. The board's fan controller is a Nuvoton chip (nct6775
+  # driver), which the firmware also claims (ACPI). The driver reaches it
+  # through ASUS's firmware interface only on boards in its list, and the
+  # ROG STRIX B850-I isn't there, so it gets the chip directly:
+  # acpi_enforce_resources=lax lets it load despite the firmware's claim.
+  # CoolerControl then sets the fans, switching Mode with the power profile
+  # (./coolercontrol).
+  boot.kernelParams = ["acpi_enforce_resources=lax"];
+  boot.kernelModules = ["kvm-amd" "nct6775"];
 
   networking.hostName = "pc";
 
@@ -45,6 +56,18 @@
   # game runs, GameMode switches the CPU to its performance governor, raises
   # the game's priority, and pins it to the CCD with the 3D V-Cache (found from
   # the L3 sizes; pin_cores is on by default).
+  # gamescope, Valve's game compositor, per game from its Steam launch options
+  # (`gamescope ... -- %command%`). With niri at scale 2, X11 games go through
+  # xwayland-satellite, which hands their cursor over at the wrong scale (twice
+  # the size, blurry); gamescope gives the game a full-resolution surface,
+  # draws the cursor itself and does adaptive sync (--adaptive-sync).
+  programs.gamescope.enable = true;
+
+  # No X11 bell through PipeWire: its x11-bell module crashes PipeWire (and
+  # with it all audio) when the X server goes away, e.g. when
+  # xwayland-satellite exits.
+  services.pipewire.extraConfig.pipewire."90-no-x11-bell"."context.properties"."module.x11.bell" = false;
+
   programs.gamemode = {
     enable = true;
     settings.general.renice = 10;
@@ -82,6 +105,16 @@
   };
 
   home-manager.users.${username} = {
+    # Steam outside the VPN: its own launcher entry, with every Exec line
+    # (the app, its actions and steam:// links) run through mullvad-exclude.
+    # Games started from it are excluded too. In ~/.local/share/applications,
+    # this steam.desktop takes precedence over the system one.
+    xdg.dataFile."applications/steam.desktop".source = pkgs.runCommand "steam-mullvad-exclude.desktop" {} ''
+      sed 's|^Exec=steam |Exec=/run/wrappers/bin/mullvad-exclude steam |' \
+        ${pkgs.steam-unwrapped}/share/applications/steam.desktop > $out
+      grep -q '^Exec=/run/wrappers/bin/mullvad-exclude steam ' $out
+    '';
+
     imports = [
       ../home-manager/niri
       inputs.serpantinum.homeManagerModules.default

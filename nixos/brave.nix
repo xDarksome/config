@@ -54,4 +54,10 @@ in {
     })
   ];
   xdg.mime.defaultApplications."x-scheme-handler/tg" = "ignore-tg-links.desktop";
+
+  # Energy Saver off (0 = disabled): it throttles background tabs and
+  # animations to save power, which a desktop doesn't need.
+  environment.etc."brave/policies/managed/energy-saver.json".text = builtins.toJSON {
+    BatterySaverModeAvailability = 0;
+  };
 }
