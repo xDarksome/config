@@ -1,12 +1,15 @@
-# make-nixos-installer: get the installer ISO onto a USB stick or into a VM.
+# make-installer: get an installer image onto a USB stick or into a VM.
 #
-#   make-nixos-installer usb /dev/sdX   write the ISO to a USB stick
-#   make-nixos-installer vm             try the ISO in a VM (disk attached)
-#   make-nixos-installer vm disk        boot the VM's installed disk
-#   make-nixos-installer vm reset       delete the VM disk and EFI variables
+#   make-installer usb /dev/sdX                  write the NixOS installer to a USB stick
+#   make-installer usb /dev/sdX --image foo.iso  write another image instead
+#   make-installer vm                            try the NixOS installer in a VM (disk attached)
+#   make-installer vm --image foo.iso            try another image in the VM
+#   make-installer vm disk                       boot the VM's installed disk
+#   make-installer vm reset                      delete the VM disk and EFI variables
 #
-# Both build the ISO from the config checkout first. (The ISO's own
-# install-nixos, which installs a host, is nixos/installer/install-nixos.nu.)
+# Without --image, both build the NixOS installer ISO from the config checkout
+# first. (The ISO's own install-nixos, which installs a host, is
+# nixos/installer/install-nixos.nu.)
 
 # The config checkout (config.nu sets $env.CONFIG_DIR).
 def flake [] { $env.CONFIG_DIR? | default ($env.HOME | path join nixos-config) }
@@ -26,6 +29,15 @@ def build-iso [] {
   glob $"($dir)/iso/*.iso" | first
 }
 
+# The image to use: the one given with --image, or else the NixOS installer,
+# built from the config.
+def image [given?: path] {
+  if $given == null { return (build-iso) }
+  let file = $given | path expand
+  if ($file | path type) != "file" { die $"($given): no such file" }
+  $file
+}
+
 # Builds (or fetches from the cache) a package from the config's nixpkgs.
 def pkg [attr: string] {
   ^nix build --inputs-from (flake) $"nixpkgs#($attr)" --no-link --print-out-paths | str trim
@@ -36,24 +48,28 @@ def --wrapped root [...command] {
   if (is-admin) { run-external ...$command } else { ^sudo ...$command }
 }
 
-# Write the installer ISO to a USB stick, or try it in a VM
+# Write an installer image to a USB stick, or try it in a VM
 export def main [] {
   print "Usage:
-  make-nixos-installer usb <device> [--force]   write the ISO to a USB stick
-  make-nixos-installer vm [iso|disk|reset]      try the ISO in a VM
+  make-installer usb <device> [--image <file>] [--force]   write an image to a USB stick
+  make-installer vm [iso|disk|reset] [--image <file>]      try an image in a VM
 
-Details: help make-nixos-installer usb, help make-nixos-installer vm"
+Without --image, the NixOS installer ISO is built from the config and used.
+Details: help make-installer usb, help make-installer vm"
 }
 
-# Write the installer ISO to a USB stick (builds the ISO first)
+# Write an image to a USB stick: the NixOS installer ISO (built first), or
+# the image given with --image
 #
-# The ISO is a hybrid image: it carries its own partition table and
-# filesystems, laid out the way the NixOS boot setup expects. So the stick is
-# partitioned and formatted by writing the image to the whole device; before
-# that, any old partitions are unmounted and their signatures wiped, and
-# afterwards the stick is read back and compared with the ISO.
+# The image is written to the whole device as it is. That suits hybrid ISOs
+# (the NixOS installer and most Linux installers), which carry their own
+# partition table and filesystems; an image that isn't one (e.g. a Windows
+# ISO) won't boot from a stick written this way. Before writing, any old
+# partitions are unmounted and their signatures wiped, and afterwards the
+# stick is read back and compared with the image.
 export def usb [
   device: string # the whole disk to write to, e.g. /dev/sdb
+  --image: path # the image to write (default: the NixOS installer, built from the config)
   --force # allow a disk that isn't USB or removable (or a loop device)
 ] {
   if (^test -b $device | complete).exit_code != 0 {
@@ -82,14 +98,14 @@ export def usb [
     die $"($dev) is not a USB or removable disk \(transport: ($info.tran? | default 'none')\); pass --force if you're sure"
   }
 
-  let iso = build-iso
+  let iso = image $image
   let iso_size = ls $iso | get size.0 | into int
   let dev_size = $info.size | into int
   if $dev_size < $iso_size {
-    die $"($dev) is too small: (mib $dev_size) MiB, the ISO is (mib $iso_size) MiB"
+    die $"($dev) is too small: (mib $dev_size) MiB, the image is (mib $iso_size) MiB"
   }
 
-  print $"ISO:    ($iso) \((mib $iso_size) MiB\)"
+  print $"Image:  ($iso) \((mib $iso_size) MiB\)"
   print "Target: everything on this device will be ERASED:"
   ^lsblk -o NAME,SIZE,TRAN,MODEL,FSTYPE,LABEL,MOUNTPOINTS $dev
   let name = $dev | path basename
@@ -105,7 +121,7 @@ export def usb [
   }
   root wipefs --all --quiet $dev
 
-  print "==> Writing the ISO"
+  print "==> Writing the image"
   root dd $"if=($iso)" $"of=($dev)" bs=4M conv=fsync oflag=direct status=progress
   ^sync
   # Let the kernel see the image's partitions (some devices can't, harmless).
@@ -113,14 +129,15 @@ export def usb [
 
   print "==> Verifying"
   if (root cmp -n $iso_size $iso $dev | complete).exit_code != 0 {
-    die $"verification failed: ($dev) differs from the ISO"
+    die $"verification failed: ($dev) differs from the image"
   }
 
   print $"==> Done. ($dev) is ready to boot:"
   ^lsblk -o NAME,SIZE,FSTYPE,LABEL $dev
 }
 
-# Try the installer ISO in a VM
+# Try an installer image in a VM: the NixOS installer ISO (built first), or the
+# image given with --image
 #
 # QEMU and the UEFI firmware are fetched when it runs, from the nixpkgs the
 # config pins. The disk is NVMe, so it shows up as /dev/nvme0n1 like on the
@@ -129,7 +146,8 @@ export def usb [
 # State lives in $env.INSTALLER_VM_DIR (default: .installer-vm in the config
 # checkout).
 export def vm [
-  mode: string = "iso" # iso: boot the ISO (builds it first), disk: boot the installed disk, reset: delete the VM's state
+  mode: string = "iso" # iso: boot the image, disk: boot the installed disk, reset: delete the VM's state
+  --image: path # the image to boot in iso mode (default: the NixOS installer, built from the config)
 ] {
   let dir = $env.INSTALLER_VM_DIR? | default (flake | path join .installer-vm)
 
@@ -139,7 +157,7 @@ export def vm [
     return
   }
   if $mode not-in ["iso" "disk"] {
-    die "usage: make-nixos-installer vm [iso|disk|reset]"
+    die "usage: make-installer vm [iso|disk|reset] [--image <file>]"
   }
 
   print "==> Fetching QEMU and the UEFI firmware"
@@ -162,7 +180,7 @@ export def vm [
   }
 
   let cdrom = if $mode == "iso" {
-    let iso = build-iso
+    let iso = image $image
     [-drive $"media=cdrom,readonly=on,file=($iso)" -boot order=d]
   } else {
     []
