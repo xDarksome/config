@@ -171,8 +171,12 @@ in {
 
   # Display sleeps after 60 idle minutes on the charger (pmset -c); the
   # battery setting is left as is. nix-darwin's power.sleep.display sets both.
+  # The screen saver is off (it can't differ by power source), so the screen
+  # locks when the display sleeps: 60 minutes on the charger.
   system.activationScripts.postActivation.text = ''
     /usr/bin/pmset -c displaysleep 60
+    launchctl asuser "$(id -u ${username})" sudo -u ${username} \
+      defaults -currentHost write com.apple.screensaver idleTime -int 0
   '';
 
   system.defaults = {
