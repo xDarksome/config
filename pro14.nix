@@ -169,6 +169,12 @@ in {
 
   fonts.packages = [pkgs.fira];
 
+  # Display sleeps after 60 idle minutes on the charger (pmset -c); the
+  # battery setting is left as is. nix-darwin's power.sleep.display sets both.
+  system.activationScripts.postActivation.text = ''
+    /usr/bin/pmset -c displaysleep 60
+  '';
+
   system.defaults = {
     NSGlobalDomain = {
       # Close to niri's repeat-delay 350 ms and rate 25/s (units of 15 ms).
