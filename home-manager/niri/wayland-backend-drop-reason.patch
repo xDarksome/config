@@ -1,0 +1,45 @@
+diff --git a/src/rs/server_impl/client.rs b/src/rs/server_impl/client.rs
+index 39a37ec..16f958f 100644
+--- a/src/rs/server_impl/client.rs
++++ b/src/rs/server_impl/client.rs
+@@ -195,8 +195,18 @@ impl<D> Client<D> {
+ 
+         let msg = Message { sender_id: object_id.id.id, opcode, args: msg_args };
+ 
+-        if self.socket.write_message(&msg).is_err() {
+-            self.kill(DisconnectReason::ConnectionClosed);
++        if let Err(e) = self.socket.write_message(&msg) {
++            // Patched (pc's config): say why, through the reason the client
++            // data receives, instead of a bare ConnectionClosed.
++            self.kill(DisconnectReason::ProtocolError(crate::protocol::ProtocolError {
++                code: u32::MAX,
++                object_id: object_id.id.id,
++                object_interface: object.interface.name.to_string(),
++                message: format!(
++                    "wayland-backend dropped the client: sending event {}@{}.{} failed: {e}",
++                    object.interface.name, object_id.id.id, message_desc.name
++                ),
++            }));
+         }
+ 
+         // Handle destruction if relevant
+@@ -215,8 +225,17 @@ impl<D> Client<D> {
+         // We should only send delete_id for objects in the client ID space
+         if object_id.id < SERVER_ID_LIMIT {
+             let msg = message!(1, 1, [Argument::Uint(object_id.id)]);
+-            if self.socket.write_message(&msg).is_err() {
+-                self.kill(DisconnectReason::ConnectionClosed);
++            if let Err(e) = self.socket.write_message(&msg) {
++                // Patched (pc's config): see send_event.
++                self.kill(DisconnectReason::ProtocolError(crate::protocol::ProtocolError {
++                    code: u32::MAX,
++                    object_id: 1,
++                    object_interface: "wl_display".into(),
++                    message: format!(
++                        "wayland-backend dropped the client: sending wl_display.delete_id({}) failed: {e}",
++                        object_id.id
++                    ),
++                }));
+             }
+         }
+         self.map.remove(object_id.id);
